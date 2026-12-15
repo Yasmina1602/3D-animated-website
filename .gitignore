@@ -1,0 +1,3 @@
+node_modules/
+# Database (customer names and phone numbers) and uploaded images
+data/

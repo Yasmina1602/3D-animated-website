@@ -21,18 +21,18 @@
   transform-origin: left top;
 }
 
-/* "Be seen / with clips", rotated 16° at (1212, 310) */
-.note-be-seen {
-  left: var(--be-seen-x);
-  top: var(--be-seen-y);
-  transform: rotate(var(--be-seen-rotate));
+/* Above the cards on the right */
+.note-products {
+  left: calc(1200 * var(--u));
+  top: calc(340 * var(--u));
+  transform: rotate(14deg);
 }
 
-/* "Zero cost", rotated 24° at (521, 937) */
-.note-zero-cost {
-  left: var(--zero-cost-x);
-  top: var(--zero-cost-y);
-  transform: rotate(var(--zero-cost-rotate));
+/* Left of the button */
+.note-launch {
+  left: calc(338 * var(--u));
+  top: calc(922 * var(--u));
+  transform: rotate(10deg);
 }
 
 /* "//" doodle at (263, 377) */
@@ -50,18 +50,18 @@
   overflow: visible;
 }
 
-/* Starts below the "Be seen" note and curls down to the cards */
-.arrow-be-seen {
+/* Starts below the note and curls down to the cards */
+.arrow-products {
   left: calc(1196 * var(--u));
   top: calc(405 * var(--u));
   width: calc(130 * var(--u));
   height: calc(80 * var(--u));
 }
 
-/* Small arrow from "Zero cost" pointing at the button */
-.arrow-zero-cost {
-  left: calc(554 * var(--u));
-  top: calc(913 * var(--u));
+/* Small arrow from the note pointing at the button */
+.arrow-launch {
+  left: calc(500 * var(--u));
+  top: calc(910 * var(--u));
   width: calc(58 * var(--u));
   height: calc(32 * var(--u));
 }

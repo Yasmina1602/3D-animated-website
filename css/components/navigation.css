@@ -1,51 +1,54 @@
-/* Navigation — top bar, logo, nav links, auth buttons (positions from DESIGN_PROMPT.md) */
+/* Navigation — top bar, logo, links, auth buttons, menu button */
 
 .top-bar {
   position: absolute;
-  inset: 0 0 auto 0;
-  height: calc(100 * var(--u));
+  top: calc(20 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max(calc(1366 * var(--u)), min(1366px, 100vw - 64px));
+  height: calc(58 * var(--u));
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   z-index: var(--z-topbar);
 }
 
-/* Logo at (37, 36) */
 .logo {
-  position: absolute;
-  left: var(--logo-x);
-  top: var(--logo-y);
+  justify-self: start;
   display: flex;
   align-items: center;
-  gap: calc(9 * var(--u));
+  gap: 0.45em;
+  font-size: max(18px, calc(20.5 * var(--u)));
   color: var(--color-forest);
 }
 
-.logo-leaf {
-  width: calc(24 * var(--u));
-  height: calc(24 * var(--u));
+.logo-mark {
+  width: 1.3em;
+  height: 1.3em;
   flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .logo-text {
   font-family: var(--font-headline);
   font-weight: var(--font-weight-bold);
-  font-size: calc(20.5 * var(--u));
   letter-spacing: -0.02em;
   line-height: 1;
+  white-space: nowrap;
 }
 
-/* Nav from x = 505, 31u gap, Inter 16.4u */
 .nav {
-  position: absolute;
-  left: var(--nav-start-x);
-  top: calc(38 * var(--u));
   display: flex;
-  gap: var(--gap-nav);
+  gap: max(22px, calc(31 * var(--u)));
 }
 
 .nav-link {
-  font-family: var(--font-ui);
-  font-weight: var(--font-weight-regular);
-  font-size: calc(16.4 * var(--u));
-  line-height: calc(20 * var(--u));
+  font-size: var(--ui-size);
+  line-height: 1.5;
   color: var(--color-ink);
   opacity: 0.78;
   white-space: nowrap;
@@ -57,11 +60,29 @@
   opacity: 1;
 }
 
-/* Log in 92×40 at (1211, 29), Sign up 97×40 at (1304, 29) */
 .auth-buttons {
-  position: absolute;
-  left: var(--btn-login-x);
-  top: var(--btn-login-y);
+  justify-self: end;
   display: flex;
-  gap: calc(var(--btn-signup-x) - var(--btn-login-x) - var(--btn-login-w));
+  align-items: center;
+  gap: 8px;
+}
+
+/* Stacked layout only */
+.nav-link--login,
+.nav-toggle {
+  display: none;
+}
+
+.nav-toggle svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.nav-toggle[aria-expanded="false"] .nav-toggle-close,
+.nav-toggle[aria-expanded="true"] .nav-toggle-open {
+  display: none;
 }

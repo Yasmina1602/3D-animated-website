@@ -7,7 +7,7 @@
   border-radius: 999px;
   font-family: var(--font-ui);
   font-weight: var(--font-weight-medium);
-  font-size: calc(16.4 * var(--u));
+  font-size: var(--ui-size);
   line-height: 1;
   white-space: nowrap;
   transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
@@ -17,10 +17,10 @@
   transform: scale(0.97);
 }
 
-/* White "Log in" pill, 92×40 */
+/* White "Kirish" pill */
 .btn-login {
-  width: var(--btn-login-w);
-  height: var(--btn-login-h);
+  height: max(36px, calc(40 * var(--u)));
+  padding: 0 1.2em;
   color: var(--color-ink);
   background-color: var(--color-white);
 }
@@ -29,10 +29,10 @@
   box-shadow: 0 calc(2 * var(--u)) calc(10 * var(--u)) rgba(var(--color-forest-rgb), 0.12);
 }
 
-/* Forest-green "Sign up" pill, 97×40 */
+/* Forest-green "Boshlash" pill */
 .btn-signup {
-  width: var(--btn-signup-w);
-  height: var(--btn-signup-h);
+  height: max(36px, calc(40 * var(--u)));
+  padding: 0 1.2em;
   color: var(--color-white);
   background-color: var(--color-forest);
 }
@@ -41,10 +41,10 @@
   background-color: #0b5a39;
 }
 
-/* CTA: 172×58 pill inside a 190×74 dashed ring at (626, 901) */
+/* CTA: pill inside a dashed ring, centred */
 .cta-wrapper {
   position: absolute;
-  left: var(--cta-x);
+  left: calc(50% - var(--cta-ring-w) / 2);
   top: var(--cta-y);
   width: var(--cta-ring-w);
   height: var(--cta-ring-h);
@@ -65,7 +65,7 @@
   position: relative;
   width: var(--cta-btn-w);
   height: var(--cta-btn-h);
-  font-size: calc(20 * var(--u));
+  font-size: max(15px, calc(20 * var(--u)));
   color: var(--color-white);
   background-color: var(--color-forest);
 }

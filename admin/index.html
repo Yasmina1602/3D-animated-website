@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>ERA Gate — Admin panel</title>
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <main class="login" id="login" hidden>
+    <form class="login-form" id="login-form">
+      <h1>ERA Gate admin</h1>
+      <label class="field">Parol
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <p class="error" role="alert"></p>
+      <button class="button" type="submit">Kirish</button>
+      <a class="back" href="/">Saytga qaytish</a>
+    </form>
+  </main>
+
+  <div id="panel" hidden>
+    <header class="bar">
+      <strong class="brand">ERA Gate</strong>
+      <nav class="tabs" aria-label="Bo‘limlar">
+        <button type="button" data-view="orders">Buyurtmalar <span class="count" id="new-count" hidden></span></button>
+        <button type="button" data-view="products">Mahsulotlar</button>
+        <button type="button" data-view="settings">Parol</button>
+      </nav>
+      <div class="bar-end">
+        <a href="/">Sayt</a>
+        <button type="button" id="logout">Chiqish</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <p class="error" id="page-error" role="alert"></p>
+
+      <section id="orders" hidden>
+        <div class="heading">
+          <h1>Buyurtmalar</h1>
+          <label class="filter">Holati
+            <select id="order-filter"></select>
+          </label>
+        </div>
+        <ul class="list" id="order-list"></ul>
+      </section>
+
+      <section id="products" hidden>
+        <div class="heading">
+          <h1>Mahsulotlar</h1>
+          <button class="button" type="button" id="add-product">Mahsulot qo‘shish</button>
+        </div>
+        <ul class="list" id="product-list"></ul>
+      </section>
+
+      <section id="settings" hidden>
+        <div class="heading"><h1>Parolni o‘zgartirish</h1></div>
+        <form class="narrow" id="password-form">
+          <label class="field">Joriy parol
+            <input type="password" name="current" autocomplete="current-password" required>
+          </label>
+          <label class="field">Yangi parol (kamida 10 ta belgi)
+            <input type="password" name="next" autocomplete="new-password" minlength="10" maxlength="200" required>
+          </label>
+          <p class="error" role="alert"></p>
+          <p class="success" role="status"></p>
+          <button class="button" type="submit">Saqlash</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="product-dialog" aria-labelledby="product-form-title">
+    <form id="product-form">
+      <h2 id="product-form-title"></h2>
+      <div class="image-field">
+        <img id="product-image" alt="">
+        <div>
+          <label class="field">Rasm (tik, 850×1400 tavsiya etiladi)
+            <input type="file" name="file" accept="image/webp,image/png,image/jpeg">
+          </label>
+          <p class="hint">Rasmda haqiqiy ism, telefon yoki parol ko‘rinmasin.</p>
+        </div>
+      </div>
+      <div class="pair">
+        <label class="field">Nomi <input name="name" maxlength="80" required></label>
+        <label class="field">Turkumi <input name="category" maxlength="40" required></label>
+      </div>
+      <label class="field">Tavsif <textarea name="description" rows="3" maxlength="600" required></textarea></label>
+      <label class="field">Imkoniyatlar (har biri yangi qatorda) <textarea name="features" rows="4"></textarea></label>
+      <div class="pair">
+        <label class="field">Narxi (ixtiyoriy) <input name="price" maxlength="60" placeholder="masalan: oyiga 500 000 so‘m"></label>
+        <label class="field">Tartib raqami <input name="position" type="number" min="0" max="9999" step="1" required></label>
+      </div>
+      <label class="check"><input type="checkbox" name="active"> Saytda ko‘rinsin</label>
+      <p class="error" role="alert"></p>
+      <div class="actions">
+        <button class="button" type="submit">Saqlash</button>
+        <button class="button button--plain" type="button" id="product-cancel">Bekor qilish</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

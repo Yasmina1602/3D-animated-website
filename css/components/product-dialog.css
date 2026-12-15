@@ -1,0 +1,148 @@
+/* Product dialog. Position and size are written by js/components/product-dialog.js. */
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(8, 20, 12, 0.44);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  cursor: pointer;
+  touch-action: none;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dialog-backdrop.is-visible {
+  opacity: 1;
+}
+
+.dialog-shell {
+  position: fixed;
+  z-index: 910;
+  overflow: hidden;
+  background: var(--color-white);
+  box-shadow: 0 24px 80px rgba(8, 40, 24, 0.28);
+}
+
+.dialog-image {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.dialog-info {
+  position: absolute;
+  padding: 32px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.dialog-category {
+  font-size: 14px;
+  color: var(--color-subline);
+}
+
+.dialog-title {
+  margin: 4px 44px 12px 0;
+  font-family: var(--font-headline);
+  font-weight: var(--font-weight-bold);
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.dialog-description {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--color-subline);
+}
+
+.dialog-price {
+  margin: 0 0 12px;
+  font-weight: var(--font-weight-medium);
+  font-size: 19px;
+  color: var(--color-forest);
+}
+
+.dialog-button {
+  width: 100%;
+  height: 52px;
+  margin-top: 20px;
+  font-size: 16px;
+  color: var(--color-white);
+  background-color: var(--color-forest);
+}
+
+.dialog-button:hover {
+  background-color: #0b5a39;
+}
+
+.dialog-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.dialog-features {
+  margin-top: 20px;
+}
+
+.dialog-features li {
+  padding: 11px 0;
+  border-top: 1px solid var(--color-mint);
+  font-size: 15px;
+}
+
+.dialog-close {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--color-forest);
+  background: var(--color-bg);
+  opacity: 0;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.dialog-close:hover {
+  background: var(--color-mint);
+}
+
+.dialog-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.dialog-shell.is-open .dialog-info,
+.dialog-shell.is-open .dialog-close {
+  opacity: 1;
+}
+
+@media (max-width: 699px) {
+  .dialog-info {
+    padding: 20px;
+  }
+
+  .dialog-title {
+    margin-right: 0;
+    font-size: 26px;
+  }
+
+  .dialog-features {
+    margin-top: 12px;
+  }
+
+  .dialog-features li {
+    padding: 8px 0;
+  }
+}

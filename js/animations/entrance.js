@@ -44,11 +44,11 @@ export function initEntranceAnimations({ elements: el, u = 1 }) {
 
   animations.push(...drawStrokes(el.doodle?.querySelectorAll('.stroke'), 1350, 380, 140));
 
-  run(el.noteBeSeen, { opacity: [0, 1] }, 1450, 600, 'ease-out');
-  animations.push(...drawStrokes(el.arrowBeSeen?.querySelectorAll('.stroke'), 1650, 700, 640));
+  run(el.noteProducts, { opacity: [0, 1] }, 1450, 600, 'ease-out');
+  animations.push(...drawStrokes(el.arrowProducts?.querySelectorAll('.stroke'), 1650, 700, 640));
 
-  run(el.noteZeroCost, { opacity: [0, 1] }, 1550, 600, 'ease-out');
-  animations.push(...drawStrokes(el.arrowZeroCost?.querySelectorAll('.stroke'), 1750, 450, 400));
+  run(el.noteLaunch, { opacity: [0, 1] }, 1550, 600, 'ease-out');
+  animations.push(...drawStrokes(el.arrowLaunch?.querySelectorAll('.stroke'), 1750, 450, 400));
 
   // Content was hidden by the inline <head> script until the first frames existed.
   document.documentElement.classList.remove('is-loading');

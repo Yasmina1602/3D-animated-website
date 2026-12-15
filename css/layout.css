@@ -1,48 +1,30 @@
-/* Layout & Frame System
- * One 1440×1080 frame, contained and centred. Every element inside is
- * sized in calc(N * var(--u)); the frame is never transform-scaled.
- * Full-bleed: frame spans full viewport, carousel bleeds off edges.
+/* Layout & frame
+ * Desktop: a 1440×1020 frame centred in the window, sized in calc(N * var(--u)).
+ * Phones and tablets: css/responsive/stacked.css.
  */
 
-body {
-  overflow: hidden;
-  margin: 0;
-  padding: 0;
+html {
+  scroll-behavior: smooth;
 }
 
 .frame {
   position: relative;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-bg);
-  padding: 0;
 }
 
 .frame-inner {
   position: relative;
   flex: none;
   width: calc(1440 * var(--u));
-  height: calc(1080 * var(--u));
-  /* Remove max-width constraint, allow full-bleed */
-  max-width: none;
+  height: calc(1020 * var(--u));
 }
 
-/* Full-bleed carousel container — spans 100vw across the viewport while
-   staying vertically aligned with .frame-inner (1440u × 1080u). */
-.carousel.carousel-full-bleed {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  right: auto;
-  width: 100vw;
-  transform: translateX(-50%);
-  padding: 0;
-  overflow: visible;
-  z-index: var(--z-carousel);
+/* Set by the inline script in index.html until the entrance sequence starts */
+.is-loading .frame {
+  visibility: hidden;
 }

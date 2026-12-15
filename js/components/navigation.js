@@ -1,18 +1,27 @@
-/* Navigation Component
- * Hover/focus states are pure CSS (components/navigation.css, buttons.css),
- * so no listeners are attached here; the module only exposes the elements.
- * The previous version added focus/blur listeners whose destroy() could not
- * remove them (new anonymous functions were passed to removeEventListener).
- */
+/* Navigation — menu button for phones and tablets (hover states are CSS) */
 
 export function initNavigation(topBar) {
-  if (!topBar) return null;
+  const toggle = topBar.querySelector('.nav-toggle');
+  const nav = topBar.querySelector('.nav');
+  const isOpen = () => nav.classList.contains('is-open');
 
-  return {
-    topBar,
-    nav: topBar.querySelector('.nav'),
-    logo: topBar.querySelector('.logo'),
-    authButtons: topBar.querySelector('.auth-buttons'),
-    destroy() {},
+  const setOpen = (open) => {
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Menyuni yopish' : 'Menyuni ochish');
   };
+
+  toggle.addEventListener('click', () => setOpen(!isOpen()));
+  nav.addEventListener('click', (e) => {
+    if (e.target.closest('a')) setOpen(false);
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (isOpen() && !topBar.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen()) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
 }

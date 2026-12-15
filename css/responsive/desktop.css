@@ -1,6 +1,0 @@
-/* Desktop (≥ 821px)
- * The base component styles already describe the 1440×1080 frame
- * (DESIGN_PROMPT.md "Layout"), so no overrides are needed here.
- * Keep desktop-only refinements in this file if they are ever added,
- * wrapped in @media (min-width: 821px).
- */
