@@ -1,0 +1,75 @@
+/* Buttons — auth pills and the "Make a Reel" CTA */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-weight: var(--font-weight-medium);
+  font-size: calc(16.4 * var(--u));
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+/* White "Log in" pill, 92×40 */
+.btn-login {
+  width: var(--btn-login-w);
+  height: var(--btn-login-h);
+  color: var(--color-ink);
+  background-color: var(--color-white);
+}
+
+.btn-login:hover {
+  box-shadow: 0 calc(2 * var(--u)) calc(10 * var(--u)) rgba(var(--color-forest-rgb), 0.12);
+}
+
+/* Forest-green "Sign up" pill, 97×40 */
+.btn-signup {
+  width: var(--btn-signup-w);
+  height: var(--btn-signup-h);
+  color: var(--color-white);
+  background-color: var(--color-forest);
+}
+
+.btn-signup:hover {
+  background-color: #0b5a39;
+}
+
+/* CTA: 172×58 pill inside a 190×74 dashed ring at (626, 901) */
+.cta-wrapper {
+  position: absolute;
+  left: var(--cta-x);
+  top: var(--cta-y);
+  width: var(--cta-ring-w);
+  height: var(--cta-ring-h);
+  display: grid;
+  place-items: center;
+  z-index: var(--z-cta);
+}
+
+.cta-ring {
+  position: absolute;
+  inset: 0;
+  border: calc(1.5 * var(--u)) dashed var(--color-forest);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.btn-cta {
+  position: relative;
+  width: var(--cta-btn-w);
+  height: var(--cta-btn-h);
+  font-size: calc(20 * var(--u));
+  color: var(--color-white);
+  background-color: var(--color-forest);
+}
+
+.btn-cta:hover {
+  background-color: #0b5a39;
+}

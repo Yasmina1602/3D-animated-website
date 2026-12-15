@@ -1,0 +1,67 @@
+/* Hero — badge, headline, subline (entrance motion lives in js/animations/entrance.js) */
+
+/* Badge: mint pill 292×37 at (575, 115) */
+.badge {
+  position: absolute;
+  left: var(--badge-x);
+  top: var(--badge-y);
+  width: var(--badge-w);
+  height: var(--badge-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background-color: var(--color-mint);
+}
+
+.badge-text {
+  font-family: var(--font-ui);
+  font-weight: var(--font-weight-medium);
+  font-size: calc(16.6 * var(--u));
+  line-height: 1;
+  color: var(--color-forest);
+  white-space: nowrap;
+}
+
+/* Headline: centred, top 176, Inter Tight 700 88u / 92u */
+.headline {
+  position: absolute;
+  top: var(--headline-top);
+  left: 0;
+  right: 0;
+  font-family: var(--font-headline);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--headline-font-size);
+  line-height: var(--headline-line-height);
+  letter-spacing: var(--headline-tracking-1);
+  color: var(--color-ink);
+  text-align: center;
+}
+
+.headline-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.headline-line[data-line="2"] {
+  letter-spacing: var(--headline-tracking-2);
+}
+
+/* Subline: centred, top 394, 20.8u / 32u */
+.subline {
+  position: absolute;
+  top: var(--subline-top);
+  left: 0;
+  right: 0;
+  font-family: var(--font-ui);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--subline-font-size);
+  line-height: var(--subline-line-height);
+  color: var(--color-subline);
+  text-align: center;
+}
+
+.subline-line {
+  display: block;
+  white-space: nowrap;
+}

@@ -1,0 +1,43 @@
+/* Layout & Frame System
+ * One 1440×1080 frame, contained and centred. Every element inside is
+ * sized in calc(N * var(--u)); the frame is never transform-scaled.
+ * Full-bleed: frame spans full viewport, carousel bleeds off edges.
+ */
+
+body {
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+.frame {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-bg);
+  padding: 0;
+}
+
+.frame-inner {
+  position: relative;
+  flex: none;
+  width: calc(1440 * var(--u));
+  height: calc(1080 * var(--u));
+  /* Remove max-width constraint, allow full-bleed */
+  max-width: none;
+}
+
+/* Full-bleed carousel container */
+.carousel-full-bleed {
+  position: relative;
+  width: 100vw;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0;
+  overflow: visible;
+}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Reelmark - Captivate Crowds with Snackable Reels">
+  <title>Reelmark</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 20.5C3.5 11 9.5 4 21 3.5c-.5 11.5-7.5 17.5-17.5 17z' fill='%2308482D'/%3E%3C/svg%3E">
+
+  <!-- Hide the frame only until the entrance sequence takes over (removed by JS, 2.5s failsafe). -->
+  <script>
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('is-loading');
+      setTimeout(function () { document.documentElement.classList.remove('is-loading'); }, 2500);
+    }
+  </script>
+
+  <!-- Fonts: Inter Tight 700, Inter 400/500, Caveat 600 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter+Tight:wght@700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Shared media (one download, reused by all ten cards) -->
+  <link rel="preload" as="image" href="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/b7ebb74a-8c8a-4f7e-8f80-55e2d74ecd05.webp">
+
+  <!-- CSS Modules -->
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/typography.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components/navigation.css">
+  <link rel="stylesheet" href="css/components/hero.css">
+  <link rel="stylesheet" href="css/components/carousel.css">
+  <link rel="stylesheet" href="css/components/buttons.css">
+  <link rel="stylesheet" href="css/components/annotations.css">
+  <link rel="stylesheet" href="css/components/card-expander.css">
+  <link rel="stylesheet" href="css/responsive/desktop.css">
+  <link rel="stylesheet" href="css/responsive/mobile.css">
+</head>
+<body>
+  <main class="frame">
+    <div class="frame-inner">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <a href="#" class="logo" aria-label="Reelmark home">
+          <svg class="logo-leaf" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3.5 20.5C3.5 11 9.5 4 21 3.5c-.5 11.5-7.5 17.5-17.5 17z" fill="currentColor"/>
+            <path d="M5 19L14.5 9.5" fill="none" stroke="var(--color-bg)" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span class="logo-text">Reelmark</span>
+        </a>
+
+        <nav class="nav" aria-label="Main">
+          <a href="#" class="nav-link">Brands</a>
+          <a href="#" class="nav-link">Creators</a>
+          <a href="#" class="nav-link">Pricing</a>
+          <a href="#" class="nav-link">Use Cases</a>
+          <a href="#" class="nav-link">Contact</a>
+        </nav>
+
+        <div class="auth-buttons">
+          <a href="#" class="btn btn-login">Log in</a>
+          <a href="#" class="btn btn-signup">Sign up</a>
+        </div>
+      </header>
+
+      <!-- Hero Content -->
+      <section class="hero" aria-labelledby="headline">
+        <p class="badge"><span class="badge-text">Trusted by 120,000+ indie makers</span></p>
+
+        <h1 id="headline" class="headline">
+          <span class="headline-line" data-line="1">Captivate Crowds</span>
+          <span class="headline-line" data-line="2">with Snackable Reels</span>
+        </h1>
+
+        <p class="subline">
+          <span class="subline-line">Grow your brand with short, snappy product clips by</span>
+          <span class="subline-line">our handpicked video makers. Our crew is ready to</span>
+          <span class="subline-line">lift your next launch higher.</span>
+        </p>
+
+        <!-- Curved video carousel (cards built by js/components/carousel.js) -->
+        <div class="carousel carousel-full-bleed" role="region" aria-label="Example product reels" aria-roledescription="carousel">
+          <div class="carousel-track"></div>
+        </div>
+
+        <!-- CTA -->
+        <div class="cta-wrapper">
+          <span class="cta-ring" aria-hidden="true"></span>
+          <a href="#" class="btn btn-cta">Make a Reel</a>
+        </div>
+
+        <!-- Hand-drawn notes (decorative) -->
+        <div class="annotations" aria-hidden="true">
+          <svg class="doodle" viewBox="0 0 34 32">
+            <path class="stroke" pathLength="1" d="M3 29 L14 3"/>
+            <path class="stroke" pathLength="1" d="M17 29 L28 3"/>
+          </svg>
+
+          <p class="note note-be-seen">Be seen<br>with clips</p>
+          <svg class="arrow arrow-be-seen" viewBox="0 0 130 80">
+            <path class="stroke" pathLength="1" d="M3 10 C 60 3, 112 9, 118 33 C 122 52, 108 66, 90 73"/>
+            <path class="stroke" pathLength="1" d="M93 59 L 90 73 L 104 75"/>
+          </svg>
+
+          <p class="note note-zero-cost">Zero cost</p>
+          <svg class="arrow arrow-zero-cost" viewBox="0 0 58 32">
+            <path class="stroke" pathLength="1" d="M4 5 C 9 18, 28 25, 50 21"/>
+            <path class="stroke" pathLength="1" d="M42 13 L 51 21 L 41 28"/>
+          </svg>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

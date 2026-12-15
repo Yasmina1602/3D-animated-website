@@ -1,0 +1,131 @@
+/* Design Tokens & CSS Variables */
+
+:root {
+  /* === Colors === */
+  --color-bg: #F5F8EF;
+  --color-forest: #08482D;
+  --color-mint: #DAE7C7;
+  --color-ink: #101410;
+  --color-subline: #5E5E61;
+  --color-white: #FFFFFF;
+  --color-forest-rgb: 8, 72, 45;
+
+  /* === Typography === */
+  --font-headline: "Inter Tight", system-ui, sans-serif;
+  --font-ui: "Inter", system-ui, sans-serif;
+  --font-notes: "Caveat", cursive;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+
+  /* === Frame & Scale === */
+  --frame-width: 1440;
+  --frame-height: 1080;
+  --u: min(100vw / 1440, 100vh / 1080);
+
+  /* === Spacing (in frame units, converted via calc) === */
+  --gap-nav: calc(31 * var(--u));
+  --nav-start-x: calc(505 * var(--u));
+
+  /* === Component Dimensions (in frame units) === */
+  /* Logo */
+  --logo-x: calc(37 * var(--u));
+  --logo-y: calc(36 * var(--u));
+
+  /* Auth Buttons */
+  --btn-login-w: calc(92 * var(--u));
+  --btn-login-h: calc(40 * var(--u));
+  --btn-login-x: calc(1211 * var(--u));
+  --btn-login-y: calc(29 * var(--u));
+
+  --btn-signup-w: calc(97 * var(--u));
+  --btn-signup-h: calc(40 * var(--u));
+  --btn-signup-x: calc(1304 * var(--u));
+  --btn-signup-y: calc(29 * var(--u));
+
+  /* Badge */
+  --badge-w: calc(292 * var(--u));
+  --badge-h: calc(37 * var(--u));
+  --badge-x: calc(575 * var(--u));
+  --badge-y: calc(115 * var(--u));
+
+  /* Headline */
+  --headline-top: calc(176 * var(--u));
+  --headline-font-size: calc(88 * var(--u));
+  --headline-line-height: calc(92 * var(--u));
+  --headline-tracking-1: -0.035em;
+  --headline-tracking-2: -0.022em;
+
+  /* Subline */
+  --subline-top: calc(394 * var(--u));
+  --subline-font-size: calc(20.8 * var(--u));
+  --subline-line-height: calc(32 * var(--u));
+
+  /* Annotations */
+  --doodle-x: calc(263 * var(--u));
+  --doodle-y: calc(377 * var(--u));
+
+  --be-seen-x: calc(1212 * var(--u));
+  --be-seen-y: calc(310 * var(--u));
+  --be-seen-rotate: 16deg;
+
+  --zero-cost-x: calc(521 * var(--u));
+  --zero-cost-y: calc(937 * var(--u));
+  --zero-cost-rotate: 24deg;
+
+  /* Carousel */
+  --carousel-center-x: calc(720 * var(--u));
+  --carousel-pitch: calc(196 * var(--u));
+  --carousel-card-count: 10;
+  --carousel-speed: calc(50 * var(--u)); /* px per second */
+  --carousel-drag-decay: 0.95; /* per second */
+
+  /* Card Geometry Constants */
+  --card-base-width: calc(170 * var(--u));
+  --card-width-growth: calc(48 * var(--u));
+  --card-push-factor: 0.083;
+  --card-base-height: calc(280 * var(--u));
+  --card-height-growth: calc(92 * var(--u));
+  --card-height-power: 2.6;
+  --card-vertical-center-base: calc(687 * var(--u));
+  --card-vertical-center-shift: calc(12 * var(--u));
+  --card-corner-radius: calc(15 * var(--u));
+  --card-gap: calc(26 * var(--u));
+  --frame-half-width: calc(706 * var(--u));
+
+  /* CTA Button */
+  --cta-btn-w: calc(172 * var(--u));
+  --cta-btn-h: calc(58 * var(--u));
+  --cta-ring-w: calc(190 * var(--u));
+  --cta-ring-h: calc(74 * var(--u));
+  --cta-x: calc(626 * var(--u));
+  --cta-y: calc(901 * var(--u));
+
+  /* Media */
+  --video-poster: https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/b7ebb74a-8c8a-4f7e-8f80-55e2d74ecd05.webp;
+  --video-src: https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/04fd3d5f-99d7-476e-98a4-46c08518ffb3.mp4;
+  --video-grid-cols: 5;
+  --video-grid-rows: 2;
+  --video-tile-w: 384;
+  --video-tile-h: 540;
+
+  /* Animation Timing */
+  --entrance-duration: 1200ms;
+  --entrance-easing: cubic-bezier(0.2, 0.6, 0.2, 1);
+  --stagger-delay: 100ms;
+
+  /* Z-index layers */
+  --z-frame: 1;
+  --z-topbar: 100;
+  --z-hero: 50;
+  --z-carousel: 40;
+  --z-annotations: 60;
+  --z-cta: 70;
+
+  /* Breakpoints */
+  --bp-mobile: 820px;
+}
+
+/* --u above is the no-JS fallback; js/main.js writes the exact px value
+   (1440-unit width on desktop, 640-unit width on phones). */

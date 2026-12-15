@@ -1,0 +1,111 @@
+/* Carousel — container, cards, media, play icon.
+ * Card position, size and clip-path are written every frame by
+ * js/components/carousel.js; this file only holds static styling.
+ */
+
+.carousel {
+  position: absolute;
+  inset: 0;
+  overflow: visible; /* full-bleed: cards can bleed off the edges */
+  z-index: var(--z-carousel);
+  pointer-events: none; /* only the cards themselves are interactive */
+}
+
+.carousel-track {
+  position: absolute;
+  inset: 0;
+}
+
+.carousel-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  background-color: var(--color-mint); /* fallback if media fails */
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform, clip-path;
+}
+
+.carousel.is-dragging,
+.carousel.is-dragging .carousel-card {
+  cursor: grabbing;
+}
+
+/* Shared 5×2 grid media, sized/offset per card so only its tile shows */
+.carousel-poster,
+.carousel-video {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.carousel-video {
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.carousel-video.is-ready {
+  opacity: 1;
+}
+
+.carousel-card.is-media-failed .carousel-poster,
+.carousel-card.is-media-failed .carousel-product {
+  visibility: hidden;
+}
+
+/* Product screenshot cards: one still image, cover-fitted
+   (focal point set per product in js/config/constants.js) */
+.carousel-product {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.carousel-card--product {
+  background-color: var(--color-white);
+}
+
+/* Small frosted round play icon at each card's bottom-left */
+.card-play-icon {
+  --icon-size: calc(30px * var(--card-scale, 1));
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  bottom: 0;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.32);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+.card-play-icon svg {
+  width: 46%;
+  height: 46%;
+  margin-left: 8%;
+}
+
+/* Reduced motion: no video (JS also skips creating it) */
+@media (prefers-reduced-motion: reduce) {
+  .carousel-video {
+    display: none;
+  }
+}

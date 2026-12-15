@@ -1,0 +1,77 @@
+/* Hand-drawn notes, doodle and arrows (Caveat 600, forest green).
+ * Strokes use pathLength="1" + stroke-dasharray: 1; the entrance sequence
+ * animates stroke-dashoffset 1 → 0 so they draw themselves in.
+ */
+
+.annotations {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-annotations);
+  color: var(--color-forest);
+  pointer-events: none;
+}
+
+.note {
+  position: absolute;
+  font-family: var(--font-notes);
+  font-weight: 600;
+  font-size: calc(31 * var(--u));
+  line-height: 1.12;
+  white-space: nowrap;
+  transform-origin: left top;
+}
+
+/* "Be seen / with clips", rotated 16° at (1212, 310) */
+.note-be-seen {
+  left: var(--be-seen-x);
+  top: var(--be-seen-y);
+  transform: rotate(var(--be-seen-rotate));
+}
+
+/* "Zero cost", rotated 24° at (521, 937) */
+.note-zero-cost {
+  left: var(--zero-cost-x);
+  top: var(--zero-cost-y);
+  transform: rotate(var(--zero-cost-rotate));
+}
+
+/* "//" doodle at (263, 377) */
+.doodle {
+  position: absolute;
+  left: var(--doodle-x);
+  top: var(--doodle-y);
+  width: calc(34 * var(--u));
+  height: calc(32 * var(--u));
+  overflow: visible;
+}
+
+.arrow {
+  position: absolute;
+  overflow: visible;
+}
+
+/* Starts below the "Be seen" note and curls down to the cards */
+.arrow-be-seen {
+  left: calc(1196 * var(--u));
+  top: calc(405 * var(--u));
+  width: calc(130 * var(--u));
+  height: calc(80 * var(--u));
+}
+
+/* Small arrow from "Zero cost" pointing at the button */
+.arrow-zero-cost {
+  left: calc(554 * var(--u));
+  top: calc(913 * var(--u));
+  width: calc(58 * var(--u));
+  height: calc(32 * var(--u));
+}
+
+.stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}

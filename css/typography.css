@@ -1,0 +1,17 @@
+/* Typography — base text settings only.
+ * Component type (headline, badge, nav, notes, buttons) lives in its
+ * component stylesheet so each rule has exactly one home.
+ */
+
+body {
+  font-family: var(--font-ui);
+  font-weight: var(--font-weight-regular);
+  font-size: 16px;
+  color: var(--color-ink);
+  background-color: var(--color-bg);
+}
+
+h1,
+p {
+  margin: 0;
+}

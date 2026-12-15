@@ -1,0 +1,67 @@
+/* Navigation — top bar, logo, nav links, auth buttons (positions from DESIGN_PROMPT.md) */
+
+.top-bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(100 * var(--u));
+  z-index: var(--z-topbar);
+}
+
+/* Logo at (37, 36) */
+.logo {
+  position: absolute;
+  left: var(--logo-x);
+  top: var(--logo-y);
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  color: var(--color-forest);
+}
+
+.logo-leaf {
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  flex: none;
+}
+
+.logo-text {
+  font-family: var(--font-headline);
+  font-weight: var(--font-weight-bold);
+  font-size: calc(20.5 * var(--u));
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+/* Nav from x = 505, 31u gap, Inter 16.4u */
+.nav {
+  position: absolute;
+  left: var(--nav-start-x);
+  top: calc(38 * var(--u));
+  display: flex;
+  gap: var(--gap-nav);
+}
+
+.nav-link {
+  font-family: var(--font-ui);
+  font-weight: var(--font-weight-regular);
+  font-size: calc(16.4 * var(--u));
+  line-height: calc(20 * var(--u));
+  color: var(--color-ink);
+  opacity: 0.78;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+
+.nav-link:hover,
+.nav-link:focus-visible {
+  opacity: 1;
+}
+
+/* Log in 92×40 at (1211, 29), Sign up 97×40 at (1304, 29) */
+.auth-buttons {
+  position: absolute;
+  left: var(--btn-login-x);
+  top: var(--btn-login-y);
+  display: flex;
+  gap: calc(var(--btn-signup-x) - var(--btn-login-x) - var(--btn-login-w));
+}
