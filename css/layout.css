@@ -32,14 +32,17 @@ body {
   max-width: none;
 }
 
-/* Full-bleed carousel container — specificity boosted so it beats .carousel { inset: 0 } */
+/* Full-bleed carousel container — breaks out of .frame-inner so it spans
+   the full viewport width. position: fixed is NOT clipped by .frame's
+   overflow: hidden (overflow alone doesn't create a fixed containing block). */
 .carousel.carousel-full-bleed {
-  position: absolute;
-  inset: auto; /* override .carousel { inset: 0 } */
+  position: fixed;
+  inset: auto;
   width: 100vw;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  height: 100vh;
+  left: 0;
+  top: 0;
   padding: 0;
   overflow: visible;
+  z-index: var(--z-carousel);
 }
