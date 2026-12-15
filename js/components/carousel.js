@@ -95,7 +95,7 @@ export class Carousel {
         img.addEventListener('error', () => el.classList.add('is-media-failed'), { once: true });
         el.append(img, icon);
         this.track.appendChild(el);
-        this.cards.push({ index: i, tile: null, el, poster: null, video: null, icon, hidden: false });
+        this.cards.push({ index: i, type: 'product', product: content.product, tile: null, el, poster: null, video: null, icon, hidden: false });
         return;
       }
 

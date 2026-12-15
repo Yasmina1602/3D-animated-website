@@ -53,7 +53,7 @@ export const CONFIG = {
       cornerRadius: 15,
       gap: 26,
       // Concave 3D perspective: cards grow toward screen edges
-      concaveStrength: 0.05,
+      concaveStrength: 0.18,
     },
   },
 

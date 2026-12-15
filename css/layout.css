@@ -32,12 +32,14 @@ body {
   max-width: none;
 }
 
-/* Full-bleed carousel container */
-.carousel-full-bleed {
-  position: relative;
+/* Full-bleed carousel container — specificity boosted so it beats .carousel { inset: 0 } */
+.carousel.carousel-full-bleed {
+  position: absolute;
+  inset: auto; /* override .carousel { inset: 0 } */
   width: 100vw;
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   padding: 0;
   overflow: visible;
 }
