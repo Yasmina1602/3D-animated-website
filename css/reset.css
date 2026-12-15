@@ -52,6 +52,11 @@ ul, ol {
   outline-offset: 2px;
 }
 
+::selection {
+  background-color: var(--color-mint);
+  color: var(--color-forest);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

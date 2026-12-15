@@ -1,52 +1,60 @@
 /* Card Expander — click-to-expand with FLIP animation
  *
- * Step 3 of the expand/collapse feature:
- *   - Click a card → pause carousel auto-rotation
- *   - FLIP animate the card to ~85% viewport, centred, flattened (rotateY(0))
- *   - Backdrop blur behind the expanded card
- *   - Inside: media stacked with gap: 0, vertical scroll
- *   - Close (X / backdrop / Esc / browser back) → FLIP back to the exact
- *     original slot + 3D angle, resume auto-scroll
+ *   - Click (or Enter/Space) on a card → pause carousel auto-rotation
+ *   - FLIP animate the card from its curved slot to a centred view
+ *   - Blurred backdrop behind the expanded card; clicking backdrop / X / Esc / Back
+ *     reverses the FLIP back to the card's exact slot and resumes the carousel
  */
 
 import { CONFIG } from '../config/constants.js';
 
 const EXPAND_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
-const EXPAND_DURATION = 620; // ms
-const COLLAPSE_DURATION = 520; // ms
-const EXPAND_WIDTH_FRAC = 0.86; // % of viewport width
-const EXPAND_HEIGHT_FRAC = 0.86; // % of viewport height
+const EXPAND_DURATION = 560; // ms
+const COLLAPSE_DURATION = 460; // ms
+const MAX_VIEWPORT_WIDTH_FRAC = 0.88;
+const MAX_VIEWPORT_HEIGHT_FRAC = 0.86;
+const TRANSITION_PROPS = ['left', 'top', 'width', 'height', 'border-radius'];
 
 export class CardExpander {
   constructor(carousel) {
     this.carousel = carousel;
     this.container = carousel.container;
     this.expandedCard = null;
-    this.placeholder = null;
     this.backdrop = null;
     this.expanderEl = null;
+    this.closeBtn = null;
+    this.previousFocus = null;
     this.isOpen = false;
-    this.animating = false;
+    this.closing = false;
+    this.animTimer = null;
 
-    // Bind
     this.onCardClick = this.onCardClick.bind(this);
+    this.onCardKeyDown = this.onCardKeyDown.bind(this);
     this.onClose = this.onClose.bind(this);
     this.onKeyDown = this.onKeyDown.bind(this);
     this.onPopState = this.onPopState.bind(this);
 
     this.container.addEventListener('click', this.onCardClick);
+    this.container.addEventListener('keydown', this.onCardKeyDown);
   }
 
   /* ---------- Open ---------- */
 
   onCardClick(e) {
     const cardEl = e.target.closest('.carousel-card');
-    if (!cardEl || this.isOpen || this.animating) return;
-
-    // Ignore clicks that were drags (movement threshold handled by carousel).
+    if (!cardEl || this.isOpen || this.closing) return;
     if (this.carousel.wasDrag) return;
 
     e.stopPropagation();
+    this.expand(cardEl);
+  }
+
+  onCardKeyDown(e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const cardEl = e.target.closest('.carousel-card');
+    if (!cardEl || this.isOpen || this.closing) return;
+
+    e.preventDefault();
     this.expand(cardEl);
   }
 
@@ -55,20 +63,21 @@ export class CardExpander {
     if (!cardData) return;
 
     this.isOpen = true;
-    this.animating = true;
+    this.closing = false;
     this.expandedCard = cardData;
+    this.previousFocus = document.activeElement;
+    clearTimeout(this.animTimer);
 
-    // 1. Pause the carousel auto-rotation
+    // 1. Pause carousel rotation while expanded
     this.carousel.pauseForExpand();
 
-    // 2. Record the card's CURRENT on-screen rect (First)
+    // 2. Capture the card's current viewport rect (First) and freeze its slot
     const first = cardEl.getBoundingClientRect();
-
-    // 3. Freeze the card: take it out of the per-frame render loop
     cardData.frozen = true;
     cardEl.classList.add('is-expanding');
+    cardEl.style.visibility = 'hidden';
 
-    // 4. Push a history entry so browser Back closes the expanded view
+    // 3. History entry so browser Back closes the expanded card
     try {
       history.pushState({ reelmarkExpanded: true }, '');
     } catch {
@@ -77,122 +86,137 @@ export class CardExpander {
     window.addEventListener('popstate', this.onPopState);
     document.addEventListener('keydown', this.onKeyDown);
 
-    // 5. Build the backdrop + expanded shell
+    // 4. Build backdrop + shell + sibling close button
     this.backdrop = document.createElement('div');
     this.backdrop.className = 'expand-backdrop';
-    document.body.appendChild(this.backdrop);
+    this.backdrop.addEventListener('click', this.onClose);
 
     this.expanderEl = document.createElement('div');
     this.expanderEl.className = 'expand-shell';
     this.expanderEl.setAttribute('role', 'dialog');
     this.expanderEl.setAttribute('aria-modal', 'true');
-    this.expanderEl.setAttribute('aria-label', cardData.el.getAttribute('aria-label') || 'Product details');
+    this.expanderEl.setAttribute('aria-label', cardEl.getAttribute('aria-label') || 'Preview');
+    this.expanderEl.appendChild(this.buildExpandedContent(cardData));
 
-    // Content inside: main image + full-page screenshot sequence
-    const content = this.buildExpandedContent(cardData);
-    this.expanderEl.appendChild(content);
-
-    const closeBtn = document.createElement('button');
-    closeBtn.className = 'expand-close';
-    closeBtn.setAttribute('aria-label', 'Yopish');
-    closeBtn.innerHTML =
+    this.closeBtn = document.createElement('button');
+    this.closeBtn.type = 'button';
+    this.closeBtn.className = 'expand-close';
+    this.closeBtn.setAttribute('aria-label', 'Close');
+    this.closeBtn.innerHTML =
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
-    closeBtn.addEventListener('click', this.onClose);
-    this.expanderEl.appendChild(closeBtn);
+    this.closeBtn.addEventListener('click', this.onClose);
 
-    document.body.appendChild(this.expanderEl);
+    document.body.append(this.backdrop, this.expanderEl, this.closeBtn);
 
-    // 6. FLIP: position shell at the card's current rect, then animate to final
-    const finalRect = this.computeFinalRect();
-    this.expanderEl.style.left = `${first.left}px`;
-    this.expanderEl.style.top = `${first.top}px`;
-    this.expanderEl.style.width = `${first.width}px`;
-    this.expanderEl.style.height = `${first.height}px`;
-    this.expanderEl.style.borderRadius = this.currentCardRadius(cardData) + 'px';
+    // 5. FLIP from card's current rect to centred target rect
+    const finalRect = this.computeFinalRect(cardData);
+    const reduced = this.carousel.reducedMotion;
+    const duration = reduced ? 0 : EXPAND_DURATION;
 
-    // Hide the original card while the clone animates
-    cardEl.style.visibility = 'hidden';
+    if (reduced) {
+      this.applyRect(finalRect, 18);
+      this.backdrop.classList.add('is-visible');
+      this.expanderEl.classList.add('is-open');
+      this.closeBtn.focus({ preventScroll: true });
+      return;
+    }
 
-    // Force layout, then animate to the final rect
+    this.applyRect(first, this.currentCardRadius());
+    this.expanderEl.getBoundingClientRect(); // commit initial FLIP frame
+
     requestAnimationFrame(() => {
-      this.expanderEl.style.transition = `left ${EXPAND_DURATION}ms ${EXPAND_EASING}, top ${EXPAND_DURATION}ms ${EXPAND_EASING}, width ${EXPAND_DURATION}ms ${EXPAND_EASING}, height ${EXPAND_DURATION}ms ${EXPAND_EASING}, border-radius ${EXPAND_DURATION}ms ${EXPAND_EASING}`;
-      this.expanderEl.style.left = `${finalRect.left}px`;
-      this.expanderEl.style.top = `${finalRect.top}px`;
-      this.expanderEl.style.width = `${finalRect.width}px`;
-      this.expanderEl.style.height = `${finalRect.height}px`;
-      this.expanderEl.style.borderRadius = '18px';
-
+      if (!this.expanderEl || this.closing) return;
+      this.setTransition(duration);
+      this.applyRect(finalRect, 18);
       this.backdrop.classList.add('is-visible');
     });
 
-    // Done
-    setTimeout(() => {
-      this.animating = false;
-      this.expanderEl.classList.add('is-open');
-    }, EXPAND_DURATION);
+    this.animTimer = setTimeout(() => {
+      this.expanderEl?.classList.add('is-open');
+      this.closeBtn?.focus({ preventScroll: true });
+    }, duration);
   }
 
   /* ---------- Content ---------- */
 
   buildExpandedContent(cardData) {
-    const wrap = document.createElement('div');
-    wrap.className = 'expand-content';
+    if (cardData.product) {
+      const wrap = document.createElement('div');
+      wrap.className = 'expand-content';
 
-    const { product } = cardData;
-    if (product) {
-      // Product card: main image + UI sequence from assets/images/products/
-      const heroImg = document.createElement('img');
-      heroImg.src = product.src;
-      heroImg.alt = product.name;
-      heroImg.className = 'expand-media';
-      wrap.appendChild(heroImg);
-
-      // Full-page screenshot sequence (if configured)
-      const seq = product.sequence || [];
-      seq.forEach((src, i) => {
-        const img = document.createElement('img');
-        img.src = src;
-        img.alt = `${product.name} — ${i + 1}`;
-        img.className = 'expand-media';
-        wrap.appendChild(img);
-      });
-    } else {
-      // Video tile card: show its video/poster, cover-fit
-      const poster = cardData.poster;
-      if (poster) {
-        const img = document.createElement('img');
-        img.src = poster.src;
-        img.className = 'expand-media';
-        wrap.appendChild(img);
-      }
-      if (cardData.video) {
-        const vid = document.createElement('video');
-        vid.src = cardData.video.src;
-        vid.muted = true;
-        vid.loop = true;
-        vid.autoplay = true;
-        vid.playsInline = true;
-        vid.className = 'expand-media expand-media--video';
-        vid.addEventListener('loadeddata', () => vid.play()?.catch(() => {}), { once: true });
-        wrap.appendChild(vid);
-      }
+      const img = document.createElement('img');
+      img.src = cardData.product.src;
+      img.alt = cardData.product.name;
+      img.className = 'expand-media';
+      wrap.appendChild(img);
+      return wrap;
     }
 
-    return wrap;
+    // Video tile card: render only this card's single tile from the shared 5×2 grid
+    const stage = document.createElement('div');
+    stage.className = 'expand-tile-stage';
+
+    const { gridCols, gridRows } = CONFIG.media;
+    const tile = cardData.tile ?? 0;
+    const col = tile % gridCols;
+    const row = Math.floor(tile / gridCols) % gridRows;
+    const tileCss = `width:${gridCols * 100}%;height:${gridRows * 100}%;left:${-col * 100}%;top:${-row * 100}%;`;
+
+    if (cardData.poster) {
+      const poster = document.createElement('img');
+      poster.src = cardData.poster.src;
+      poster.alt = '';
+      poster.className = 'expand-tile-media expand-tile-poster';
+      poster.style.cssText = tileCss;
+      stage.appendChild(poster);
+    }
+
+    if (cardData.video && !this.carousel.reducedMotion) {
+      const vid = document.createElement('video');
+      vid.src = cardData.video.currentSrc || cardData.video.src;
+      vid.muted = true;
+      vid.defaultMuted = true;
+      vid.loop = true;
+      vid.autoplay = true;
+      vid.playsInline = true;
+      vid.disablePictureInPicture = true;
+      vid.className = 'expand-tile-media expand-tile-video';
+      vid.style.cssText = tileCss;
+
+      const revealVideo = () => {
+        if (cardData.video?.readyState >= 2) {
+          vid.currentTime = cardData.video.currentTime;
+        }
+        vid.classList.add('is-ready');
+        vid.play()?.catch(() => {});
+      };
+
+      if (vid.readyState >= 2) {
+        revealVideo();
+      } else {
+        vid.addEventListener('loadeddata', revealVideo, { once: true });
+      }
+      stage.appendChild(vid);
+    }
+
+    return stage;
   }
 
   /* ---------- Close ---------- */
 
   onClose() {
-    if (!this.isOpen || this.animating) return;
-    this.animating = true;
+    this.close({ popHistory: true });
+  }
+
+  close({ popHistory = true } = {}) {
+    if (!this.isOpen || this.closing) return;
     this.isOpen = false;
+    this.closing = true;
+    clearTimeout(this.animTimer);
 
-    const cardData = this.expandedCard;
-    const cardEl = cardData?.el;
-
-    // If the user navigated back via history, pop the extra entry
-    if (history.state?.reelmarkExpanded) {
+    // Detach popstate before popping so history.back() doesn't re-enter close()
+    window.removeEventListener('popstate', this.onPopState);
+    if (popHistory && history.state?.reelmarkExpanded) {
       try {
         history.back();
       } catch {
@@ -200,61 +224,96 @@ export class CardExpander {
       }
     }
 
-    // Unfreeze the card first so we know its target rect
-    if (cardEl) {
-      cardEl.style.visibility = '';
-    }
+    const cardData = this.expandedCard;
+    const cardEl = cardData?.el;
+    const targetRect = cardData ? this.carousel.getCardRect(cardData) : null;
+    const reduced = this.carousel.reducedMotion;
 
-    const last = this.expanderEl.getBoundingClientRect();
-
-    // Get the card's CURRENT slot rect (carousel may have moved slightly —
-    // geometry is frozen during expand, so it's the same as at expand time)
-    const first = cardEl ? cardEl.getBoundingClientRect() : null;
-
-    if (!cardEl || !first) {
-      this.cleanup();
+    if (!cardEl || !targetRect || reduced) {
+      this.finishClose();
       return;
     }
 
-    // FLIP back: animate the shell from its current rect to the card's slot
+    // Freeze current animated box before reversing transition back to the card slot
+    const current = this.expanderEl.getBoundingClientRect();
     this.expanderEl.classList.remove('is-open');
-    this.expanderEl.style.transition = `left ${COLLAPSE_DURATION}ms ${EXPAND_EASING}, top ${COLLAPSE_DURATION}ms ${EXPAND_EASING}, width ${COLLAPSE_DURATION}ms ${EXPAND_EASING}, height ${COLLAPSE_DURATION}ms ${EXPAND_EASING}, border-radius ${COLLAPSE_DURATION}ms ${EXPAND_EASING}`;
-    this.expanderEl.style.left = `${first.left}px`;
-    this.expanderEl.style.top = `${first.top}px`;
-    this.expanderEl.style.width = `${first.width}px`;
-    this.expanderEl.style.height = `${first.height}px`;
-    this.expanderEl.style.borderRadius = this.currentCardRadius(cardData) + 'px';
+    this.setTransition(0);
+    this.applyRect(current, parseFloat(getComputedStyle(this.expanderEl).borderRadius) || 18);
+    this.expanderEl.getBoundingClientRect();
 
-    this.backdrop.classList.remove('is-visible');
+    requestAnimationFrame(() => {
+      if (!this.expanderEl) return;
+      this.setTransition(COLLAPSE_DURATION);
+      this.applyRect(targetRect, this.currentCardRadius());
+      this.backdrop?.classList.remove('is-visible');
+    });
 
-    setTimeout(() => {
-      if (cardEl) cardEl.classList.remove('is-expanding');
-      if (cardData) cardData.frozen = false;
-      this.cleanup();
-    }, COLLAPSE_DURATION);
+    this.animTimer = setTimeout(() => this.finishClose(), COLLAPSE_DURATION);
+  }
+
+  finishClose() {
+    const cardData = this.expandedCard;
+    const cardEl = cardData?.el;
+    if (cardEl) {
+      cardEl.style.visibility = cardData.hidden ? 'hidden' : '';
+      cardEl.classList.remove('is-expanding');
+    }
+    if (cardData) {
+      cardData.frozen = false;
+    }
+
+    const restoreTarget = this.previousFocus;
+    this.cleanup();
+    if (restoreTarget && document.contains(restoreTarget)) {
+      restoreTarget.focus({ preventScroll: true });
+    }
   }
 
   cleanup() {
+    clearTimeout(this.animTimer);
+    this.animTimer = null;
     this.expanderEl?.remove();
     this.backdrop?.remove();
+    this.closeBtn?.remove();
     this.expanderEl = null;
     this.backdrop = null;
+    this.closeBtn = null;
     this.expandedCard = null;
-    this.animating = false;
+    this.previousFocus = null;
+    this.isOpen = false;
+    this.closing = false;
     document.removeEventListener('keydown', this.onKeyDown);
     window.removeEventListener('popstate', this.onPopState);
-
-    // Resume the carousel auto-scroll
     this.carousel.resumeAfterExpand();
   }
 
-  /* ---------- Helpers ---------- */
+  /* ---------- Geometry & Events ---------- */
 
-  computeFinalRect() {
+  computeFinalRect(cardData) {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const w = vw * EXPAND_WIDTH_FRAC;
-    const h = vh * EXPAND_HEIGHT_FRAC;
+    const maxW = vw * MAX_VIEWPORT_WIDTH_FRAC;
+    const maxH = vh * MAX_VIEWPORT_HEIGHT_FRAC;
+
+    let ratio = CONFIG.media.tileWidth / CONFIG.media.tileHeight;
+    let capW = maxW;
+    let capH = Math.min(maxH, 780);
+
+    if (cardData?.product) {
+      const nw = cardData.img?.naturalWidth || 960;
+      const nh = cardData.img?.naturalHeight || 600;
+      ratio = nw / nh;
+      capW = Math.min(maxW, Math.max(nw * 1.55, 720));
+      capH = Math.min(maxH, Math.max(nh * 1.55, 520));
+    }
+
+    let w = capH * ratio;
+    let h = capH;
+    if (w > capW) {
+      w = capW;
+      h = w / ratio;
+    }
+
     return {
       left: (vw - w) / 2,
       top: (vh - h) / 2,
@@ -263,63 +322,48 @@ export class CardExpander {
     };
   }
 
-  /** Current border-radius of the card in px (matches clip-path rounding). */
-  currentCardRadius(cardData) {
-    const scale = this.carousel.scale || 1;
-    return CONFIG.carousel.card.cornerRadius * scale;
+  applyRect(rect, radiusPx) {
+    const s = this.expanderEl.style;
+    s.left = `${rect.left.toFixed(2)}px`;
+    s.top = `${rect.top.toFixed(2)}px`;
+    s.width = `${rect.width.toFixed(2)}px`;
+    s.height = `${rect.height.toFixed(2)}px`;
+    s.borderRadius = `${radiusPx.toFixed(2)}px`;
+  }
+
+  setTransition(durationMs) {
+    this.expanderEl.style.transition =
+      durationMs > 0
+        ? TRANSITION_PROPS.map((prop) => `${prop} ${durationMs}ms ${EXPAND_EASING}`).join(', ')
+        : 'none';
+  }
+
+  currentCardRadius() {
+    return CONFIG.carousel.card.cornerRadius * (this.carousel.scale || 1);
   }
 
   onKeyDown(e) {
     if (e.key === 'Escape') {
       e.preventDefault();
-      this.onClose();
+      this.close({ popHistory: true });
     }
   }
 
   onPopState() {
-    // Browser Back pressed while expanded → close
     if (this.isOpen) {
-      this.isOpen = false;
-      this.onCloseFromBack();
+      this.close({ popHistory: false });
     }
   }
 
-  onCloseFromBack() {
-    // Same as onClose but without popping history again
-    if (this.animating) return;
-    this.animating = true;
-
-    const cardData = this.expandedCard;
-    const cardEl = cardData?.el;
-    if (cardEl) cardEl.style.visibility = '';
-    const first = cardEl ? cardEl.getBoundingClientRect() : null;
-
-    if (!cardEl || !first) {
-      this.cleanup();
-      return;
-    }
-
-    this.expanderEl.classList.remove('is-open');
-    this.expanderEl.style.transition = `left ${COLLAPSE_DURATION}ms ${EXPAND_EASING}, top ${COLLAPSE_DURATION}ms ${EXPAND_EASING}, width ${COLLAPSE_DURATION}ms ${EXPAND_EASING}, height ${COLLAPSE_DURATION}ms ${EXPAND_EASING}, border-radius ${COLLAPSE_DURATION}ms ${EXPAND_EASING}`;
-    this.expanderEl.style.left = `${first.left}px`;
-    this.expanderEl.style.top = `${first.top}px`;
-    this.expanderEl.style.width = `${first.width}px`;
-    this.expanderEl.style.height = `${first.height}px`;
-    this.expanderEl.style.borderRadius = this.currentCardRadius(cardData) + 'px';
-
-    this.backdrop.classList.remove('is-visible');
-
-    setTimeout(() => {
-      if (cardEl) cardEl.classList.remove('is-expanding');
-      if (cardData) cardData.frozen = false;
-      this.cleanup();
-    }, COLLAPSE_DURATION);
+  onResize() {
+    if (!this.isOpen || this.closing || !this.expanderEl) return;
+    this.setTransition(0);
+    this.applyRect(this.computeFinalRect(this.expandedCard), 18);
   }
 
   destroy() {
     this.container.removeEventListener('click', this.onCardClick);
-    document.removeEventListener('keydown', this.onKeyDown);
-    window.removeEventListener('popstate', this.onPopState);
+    this.container.removeEventListener('keydown', this.onCardKeyDown);
     this.cleanup();
   }
 }

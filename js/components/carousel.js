@@ -76,6 +76,8 @@ export class Carousel {
       const el = document.createElement('div');
       el.className = 'carousel-card';
       el.dataset.index = String(i);
+      el.setAttribute('role', 'button');
+      el.tabIndex = 0;
 
       const icon = document.createElement('span');
       icon.className = 'card-play-icon';
@@ -85,6 +87,7 @@ export class Carousel {
       if (content.type === 'product') {
         const { name, src, position } = content.product;
         el.classList.add('carousel-card--product');
+        el.setAttribute('aria-label', name);
         const img = document.createElement('img');
         img.className = 'carousel-product';
         img.src = src;
@@ -95,11 +98,23 @@ export class Carousel {
         img.addEventListener('error', () => el.classList.add('is-media-failed'), { once: true });
         el.append(img, icon);
         this.track.appendChild(el);
-        this.cards.push({ index: i, type: 'product', product: content.product, tile: null, el, poster: null, video: null, icon, hidden: false });
+        this.cards.push({
+          index: i,
+          type: 'product',
+          product: content.product,
+          tile: null,
+          el,
+          img,
+          poster: null,
+          video: null,
+          icon,
+          hidden: false,
+        });
         return;
       }
 
       // Video card: its own tile of the shared 5×2 grid.
+      el.setAttribute('aria-label', `Product reel ${i + 1}`);
       const poster = document.createElement('img');
       poster.className = 'carousel-poster';
       poster.src = posterSrc;
@@ -132,7 +147,18 @@ export class Carousel {
 
       el.appendChild(icon);
       this.track.appendChild(el);
-      this.cards.push({ index: i, tile: content.tile, el, poster, video, icon, hidden: false });
+      this.cards.push({
+        index: i,
+        type: 'tile',
+        product: null,
+        tile: content.tile,
+        el,
+        img: null,
+        poster,
+        video,
+        icon,
+        hidden: false,
+      });
     });
 
     if (this.videos.length) this.loadSharedVideo(videoSrc);
@@ -224,55 +250,77 @@ export class Carousel {
       this.originX = rect.width / 2 - centerX * this.scale;
       this.originY = rect.height / 2 - card.verticalCenterBase * this.scale;
     } else {
-      // Container is the full 1440×1080 frame.
-      this.scale = rect.width / CONFIG.frame.width;
-      this.originX = 0;
+      // Container spans 100vw horizontally and 1080u vertically inside .frame-inner.
+      this.scale = rect.height / CONFIG.frame.height;
+      this.originX = rect.width / 2 - centerX * this.scale;
       this.originY = 0;
     }
     this.container.style.setProperty('--card-scale', String(this.scale));
   }
 
-  render() {
+  renderCard(c, { force = false } = {}) {
     const s = this.scale;
+    const g = calculateCardGeometry(c.index, this.offset);
+    const x = this.originX + g.left * s;
+    const w = g.width * s;
+
+    const visible = x + w > -1 && x < this.viewWidth + 1;
+    if (!visible && !force) {
+      if (!c.hidden) {
+        c.el.style.visibility = 'hidden';
+        c.hidden = true;
+      }
+      return;
+    }
+    if (visible && c.hidden) {
+      c.el.style.visibility = '';
+      c.hidden = false;
+    }
+
+    const y = this.originY + g.top * s;
+    const h = g.height * s;
+    const style = c.el.style;
+    style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+    style.width = `${w.toFixed(2)}px`;
+    style.height = `${h.toFixed(2)}px`;
+    style.clipPath = `path('${cardClipPath(g, s)}')`;
+
+    // Fade/blur only near the offscreen wrap seam on ultrawide displays;
+    // visible screen-edge progressive blur is handled by .carousel-edge layers.
+    const halfLoop = loopLength() / 2;
+    const seamStart = halfLoop * 0.9;
+    const seamP = Math.max(0, Math.min(1, (Math.abs(g.t) - seamStart) / (halfLoop - seamStart)));
+    if (seamP > 0.005) {
+      const smooth = seamP * seamP * (3 - 2 * seamP);
+      style.opacity = (1 - smooth).toFixed(3);
+    } else if (style.opacity) {
+      style.opacity = '';
+    }
+
+    if (c.poster) {
+      const m = tileLayout(c.tile, w, h);
+      const mediaCss = `left:${m.left.toFixed(2)}px;top:${m.top.toFixed(2)}px;width:${m.width.toFixed(2)}px;height:${m.height.toFixed(2)}px`;
+      c.poster.style.cssText = mediaCss;
+      if (c.video) c.video.style.cssText = mediaCss;
+    }
+
+    // Play icon sits at the bottom-left, inside the slanted lower edge.
+    const lowerGap = (g.height - g.heightLeft) / 2;
+    c.icon.style.bottom = `${((lowerGap + 14) * s).toFixed(2)}px`;
+    c.icon.style.left = `${(14 * s).toFixed(2)}px`;
+  }
+
+  render() {
     for (const c of this.cards) {
       if (c.frozen) continue; // card is expanded; its slot is frozen
-      const g = calculateCardGeometry(c.index, this.offset);
-      const x = this.originX + g.left * s;
-      const w = g.width * s;
-
-      const visible = x + w > -1 && x < this.viewWidth + 1;
-      if (!visible) {
-        if (!c.hidden) {
-          c.el.style.visibility = 'hidden';
-          c.hidden = true;
-        }
-        continue;
-      }
-      if (c.hidden) {
-        c.el.style.visibility = '';
-        c.hidden = false;
-      }
-
-      const y = this.originY + g.top * s;
-      const h = g.height * s;
-      const style = c.el.style;
-      style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
-      style.width = `${w.toFixed(2)}px`;
-      style.height = `${h.toFixed(2)}px`;
-      style.clipPath = `path('${cardClipPath(g, s)}')`;
-
-      if (c.poster) {
-        const m = tileLayout(c.tile, w, h);
-        const mediaCss = `left:${m.left.toFixed(2)}px;top:${m.top.toFixed(2)}px;width:${m.width.toFixed(2)}px;height:${m.height.toFixed(2)}px`;
-        c.poster.style.cssText = mediaCss;
-        if (c.video) c.video.style.cssText = mediaCss;
-      }
-
-      // Play icon sits at the bottom-left, inside the slanted lower edge.
-      const lowerGap = (g.height - g.heightLeft) / 2;
-      c.icon.style.bottom = `${((lowerGap + 14) * s).toFixed(2)}px`;
-      c.icon.style.left = `${(14 * s).toFixed(2)}px`;
+      this.renderCard(c);
     }
+  }
+
+  /** Recompute a card's slot transform and return its viewport rect. */
+  getCardRect(card) {
+    this.renderCard(card, { force: true });
+    return card.el.getBoundingClientRect();
   }
 
   /* ---------- Motion ---------- */

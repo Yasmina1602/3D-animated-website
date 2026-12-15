@@ -53,7 +53,7 @@ export const CONFIG = {
       cornerRadius: 15,
       gap: 26,
       // Concave 3D perspective: cards grow toward screen edges
-      concaveStrength: 0.18,
+      concaveStrength: 0.05,
     },
   },
 
@@ -133,22 +133,27 @@ export function calculateCardGeometry(index, scrollOffset) {
   const x = centerX + t * (1 + card.pushFactor * (t / R) ** 2);
   const d = Math.abs(x - centerX) / R;
 
-  // CONCAVE: cards grow toward the edges, smallest at the centre.
-  const concave = 1 + card.concaveStrength * d * d;
-  const width = (card.baseWidth + card.widthGrowth * d * d) * concave;
+  // Taper width growth past the inner frame so edge cards never overlap,
+  // while keeping concave height growth toward the outer cylinder edges.
+  const dw = d <= 0.95 ? d : 0.95 + (d - 0.95) * 0.2;
+  const concave = 1 + card.concaveStrength * dw * dw;
+  const width = card.baseWidth + card.widthGrowth * dw * dw;
   const left = x - width / 2;
   const right = x + width / 2;
 
   const qL = Math.abs(left - centerX) / R;
   const qR = Math.abs(right - centerX) / R;
-  const heightLeft = (card.baseHeight + card.heightGrowth * qL ** card.heightPower) * concave;
-  const heightRight = (card.baseHeight + card.heightGrowth * qR ** card.heightPower) * concave;
+  // Exact spec curve inside the 1440 frame; softly taper beyond d > 1.05 on widescreens.
+  const taper = (q) => (q <= 1.05 ? q : 1.05 + (q - 1.05) * 0.35);
+  const heightLeft = (card.baseHeight + card.heightGrowth * taper(qL) ** card.heightPower) * concave;
+  const heightRight = (card.baseHeight + card.heightGrowth * taper(qR) ** card.heightPower) * concave;
 
   const centerY = card.verticalCenterBase - card.verticalCenterShift * d * d;
   const height = Math.max(heightLeft, heightRight);
 
   return {
     index,
+    t,
     x,
     d,
     concave,
