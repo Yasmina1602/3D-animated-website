@@ -1,3 +1,23 @@
+# Kutubxonalar (npm install qayta o'rnatadi)
 node_modules/
-# Database (customer names and phone numbers) and uploaded images
+
+# Ma'lumotlar bazasi (mijozlar ismi va telefoni) va yuklangan rasmlar
 data/
+*.db
+*.db-shm
+*.db-wal
+
+# Maxfiy sozlamalar
+.env
+.env.*
+!.env.example
+
+# Loglar
+*.log
+
+# Tizim va muharrir fayllari
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
