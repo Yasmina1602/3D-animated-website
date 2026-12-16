@@ -1,9 +1,12 @@
 /* Product dialog — opens from a carousel card or a catalogue card.
  * The image grows from the clicked picture (FLIP) and shrinks back on close.
+ * Products with a case study open it in a large window instead of the small dialog.
  * Closes with the X button, the backdrop, Esc or the browser's Back button.
  */
 
 import { CONFIG } from '../config/constants.js';
+import { CASE_STUDIES } from '../config/case-studies.js';
+import { createCaseStudy, createOrderButton, revealOnScroll } from './case-study.js';
 import { createOrderForm } from './order-form.js';
 
 const EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -61,11 +64,14 @@ export class ProductDialog {
     this.source = source;
     this.card = card;
     this.previousFocus = document.activeElement;
+    this.study = CASE_STUDIES[product.caseStudy] ?? null;
 
     this.carousel.pauseForExpand();
     const first = source.getBoundingClientRect();
     if (card) card.frozen = true;
     source.style.visibility = 'hidden';
+    // One scrollbar only: the page behind stops scrolling
+    if (this.study) document.documentElement.style.overflow = 'hidden';
 
     this.build(product);
     this.page.inert = true; // keeps focus and screen readers inside the dialog
@@ -78,7 +84,8 @@ export class ProductDialog {
     this.shell.getBoundingClientRect(); // commit the first FLIP frame
     this.place(this.finalLayout(), duration);
     this.backdrop.classList.add('is-visible');
-    this.closeBtn.focus({ preventScroll: true });
+    // The presentation itself gets focus, so arrow keys and Space scroll it
+    (this.study ? this.info : this.closeBtn).focus({ preventScroll: true });
     this.timer = setTimeout(() => this.shell.classList.add('is-open'), duration * 0.6);
   }
 
@@ -95,7 +102,34 @@ export class ProductDialog {
     this.image = el('img', 'dialog-image');
     this.image.src = product.image;
     this.image.alt = `${product.name} dasturining ko‘rinishi`;
+    this.info = el('div', 'dialog-info');
+    if (this.study) this.buildStudy(product);
+    else this.buildDetails(product);
 
+    this.closeBtn = el('button', 'dialog-close');
+    this.closeBtn.type = 'button';
+    this.closeBtn.setAttribute('aria-label', 'Yopish');
+    this.closeBtn.innerHTML = CLOSE_ICON;
+    this.closeBtn.addEventListener('click', () => this.close());
+
+    this.shell.append(this.image, this.info, this.closeBtn);
+    document.body.append(this.backdrop, this.shell);
+  }
+
+  buildStudy(product) {
+    const picture = this.source.matches('img') ? this.source : this.source.querySelector('img');
+    if (picture) this.image.src = picture.currentSrc || picture.src;
+    this.image.alt = '';
+    this.shell.classList.add('dialog-shell--study');
+    this.info.tabIndex = -1;
+    this.details = createOrderForm(product, (orderId) => this.showThanks(orderId));
+    const content = createCaseStudy(this.study, product, this.details);
+    this.info.append(content);
+    this.shell.append(createOrderButton(this.info, content, () => this.showOrderBlock()));
+    if (!this.carousel.reducedMotion) this.stopReveal = revealOnScroll(this.info, content);
+  }
+
+  buildDetails(product) {
     const title = el('h2', 'dialog-title', product.name);
     title.id = 'dialog-title';
     this.details = el('div', 'dialog-details');
@@ -110,19 +144,9 @@ export class ProductDialog {
     orderBtn.addEventListener('click', () => this.showForm(product));
     this.details.append(orderBtn);
 
-    this.info = el('div', 'dialog-info');
     this.info.append(el('p', 'dialog-category', product.category), title);
     if (product.price) this.info.append(el('p', 'dialog-price', product.price));
     this.info.append(this.details);
-
-    this.closeBtn = el('button', 'dialog-close');
-    this.closeBtn.type = 'button';
-    this.closeBtn.setAttribute('aria-label', 'Yopish');
-    this.closeBtn.innerHTML = CLOSE_ICON;
-    this.closeBtn.addEventListener('click', () => this.close());
-
-    this.shell.append(this.image, this.info, this.closeBtn);
-    document.body.append(this.backdrop, this.shell);
   }
 
   /* ---------- Order ---------- */
@@ -151,8 +175,17 @@ export class ProductDialog {
   swapDetails(node) {
     this.details.replaceWith(node);
     this.details = node;
+    if (this.study) return this.showOrderBlock();
     this.info.scrollTop = 0;
     this.place(this.finalLayout(), this.carousel.reducedMotion ? 0 : 320);
+  }
+
+  /** Case study: bring the order block at the end into view. */
+  showOrderBlock() {
+    for (const section of this.info.querySelectorAll('.is-waiting')) section.classList.remove('is-waiting');
+    const behavior = this.carousel.reducedMotion ? 'auto' : 'smooth';
+    this.details.closest('.study-order').scrollIntoView({ behavior, block: 'center' });
+    this.details.elements?.name.focus({ preventScroll: true });
   }
 
   /* ---------- Layout ---------- */
@@ -170,6 +203,16 @@ export class ProductDialog {
     const vw = document.documentElement.clientWidth;
     const vh = window.innerHeight;
     const centred = (width, height) => ({ left: (vw - width) / 2, top: (vh - height) / 2, width, height });
+    if (this.study) {
+      // A little smaller than the window, so the page stays visible around it
+      const size = {
+        width: Math.min(vw - 2 * Math.max(12, vw * 0.04), 1800),
+        height: vh - 2 * Math.max(12, vh * 0.045),
+      };
+      // Fixed size, so the text does not reflow while the panel grows
+      Object.assign(this.info.style, { width: `${size.width}px`, height: `${size.height}px` });
+      return { shell: centred(size.width, size.height), image: size, radius: RADIUS };
+    }
 
     if (vw >= 700) {
       const height = Math.min(vh * 0.9, 720, (vw * 0.92 - INFO_WIDTH) / IMAGE_RATIO);
@@ -198,7 +241,7 @@ export class ProductDialog {
     const transition = (props) =>
       duration ? props.map((p) => `${p} ${duration}ms ${EASING}`).join(', ') : 'none';
     this.shell.style.transition = transition(['left', 'top', 'width', 'height', 'border-radius']);
-    this.image.style.transition = transition(['width', 'height']);
+    this.image.style.transition = transition(['width', 'height', 'opacity']);
     for (const key of ['left', 'top', 'width', 'height']) this.shell.style[key] = `${shell[key]}px`;
     this.shell.style.borderRadius = `${radius}px`;
     this.image.style.width = `${image.width}px`;
@@ -215,6 +258,9 @@ export class ProductDialog {
     window.removeEventListener('popstate', this.onPopState);
     if (popHistory && history.state?.productDialog) history.back();
 
+    this.stopReveal?.();
+    this.stopReveal = null;
+    document.documentElement.style.overflow = '';
     const target = this.card ? this.carousel.getCardRect(this.card) : this.source.getBoundingClientRect();
     const duration = this.carousel.reducedMotion ? 0 : CLOSE_MS;
     this.shell.classList.remove('is-open');

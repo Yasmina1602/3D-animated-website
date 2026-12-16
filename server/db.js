@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
-import { SEED_PRODUCTS } from './seed-products.js';
+import { INVENTORY_PRODUCT, SEED_PRODUCTS } from './seed-products.js';
 
 const SCHEMA = `
   CREATE TABLE products (
@@ -55,6 +55,16 @@ export function openDatabase(dataDir) {
         insert.run({ name, category, description, features: JSON.stringify(features), image, position: i + 1 })
       );
       db.pragma('user_version = 1');
+    })();
+  }
+  if (db.pragma('user_version', { simple: true }) === 1) {
+    db.transaction(() => {
+      db.exec("ALTER TABLE products ADD COLUMN case_study TEXT NOT NULL DEFAULT ''");
+      db.prepare(
+        `INSERT INTO products (name, category, description, features, image, position, case_study)
+         VALUES (@name, @category, @description, @features, @image, @position, @caseStudy)`
+      ).run({ ...INVENTORY_PRODUCT, features: JSON.stringify(INVENTORY_PRODUCT.features) });
+      db.pragma('user_version = 2');
     })();
   }
   return db;

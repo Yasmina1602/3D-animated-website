@@ -74,3 +74,14 @@ export const SEED_PRODUCTS = [
     features: ['Vazifalar doskasi', 'Muddat va mas’ullar', 'Bosqichlar bo‘yicha kuzatuv'],
   },
 ].map((p) => ({ ...p, image: `/assets/images/products/${p.id}.webp` }));
+
+/** Added by database version 2, also to databases that already exist. */
+export const INVENTORY_PRODUCT = {
+  name: 'IT inventarizatsiya',
+  category: 'Korporativ',
+  description: 'Kompyuter va boshqa texnikani hisobga olish: kimda, qayerda va qachon berilganini kuzatish tizimi.',
+  features: ['Interaktiv ofis xaritasi', 'QR kod orqali qidirish', 'Excel hisobotlari', 'Harakatlar tarixi'],
+  image: '/assets/images/products/inventarizatsiya.webp',
+  position: 0, // first
+  caseStudy: 'inventarizatsiya', // key in js/config/case-studies.js
+};

@@ -101,6 +101,7 @@ server/
 
 - **Test:** `npm test` API ni vaqtinchalik bazada tekshiradi.
 - **CSS yoki JS o‘zgarsa:** `index.html` dagi barcha `?v=` raqamini oshiring, aks holda brauzer eski faylni ko‘rsatadi. Yangi JS modulini import map’ga ham qo‘shing.
+- **Mahsulot taqdimoti:** katta oynadagi taqdimot matni va rasmlari `js/config/case-studies.js` da. Mahsulotga u bazadagi `case_study` ustuni orqali bog‘lanadi.
 - **Moslashuv:** 1024px gacha yoki tik ekranda sahifa bitta ustunga o‘tadi. Shart ikki joyda, `stacked.css` va `CONFIG.stackedQuery` da, bir xil bo‘lishi kerak.
 - **Hosting:** server faqat kerakli papkalarni ochadi. Statik hostingga butun loyihani ko‘chirmang.
 

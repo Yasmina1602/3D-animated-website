@@ -51,8 +51,9 @@ test('serves the site but not private files', async () => {
 
 test('products are public and seeded', async () => {
   const { body } = await call('GET', '/api/products');
-  assert.equal(body.length, 10);
+  assert.equal(body.length, 11);
   assert.ok(Array.isArray(body[0].features));
+  assert.equal(body[0].caseStudy, 'inventarizatsiya');
 });
 
 test('admin API is closed without login', async () => {
@@ -102,10 +103,10 @@ test('products can be added, hidden and deleted; old orders stay', async () => {
   assert.equal((await call('POST', '/api/admin/products', { ...product, image: '/../x.png' })).status, 400);
   const created = (await call('POST', '/api/admin/products', product)).body;
   assert.deepEqual(created.features, ['a']);
-  assert.equal((await call('GET', '/api/products')).body[0].name, 'Yangi');
+  assert.equal((await call('GET', '/api/products')).body[1].name, 'Yangi');
 
   await call('PUT', `/api/admin/products/${created.id}`, { ...product, active: false });
-  assert.equal((await call('GET', '/api/products')).body.length, 10);
+  assert.equal((await call('GET', '/api/products')).body.length, 11);
   assert.equal((await call('POST', '/api/orders', { ...order, productId: created.id })).status, 400);
 
   assert.equal((await call('DELETE', `/api/admin/products/${created.id}`)).status, 200);

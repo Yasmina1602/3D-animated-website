@@ -28,8 +28,9 @@ function rateLimit(max, windowMs) {
   };
 }
 
-const toProduct = ({ features, active, ...row }) => ({
+const toProduct = ({ features, active, case_study: caseStudy, ...row }) => ({
   ...row,
+  caseStudy,
   features: JSON.parse(features),
   active: Boolean(active),
 });
