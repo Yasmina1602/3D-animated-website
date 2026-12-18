@@ -2,8 +2,12 @@
  * Opening, closing and focus are handled by product-dialog.js.
  */
 
-const QR_ICON =
-  '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 12V3h9M36 3h9v9M45 36v9h-9M12 45H3v-9" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 11h9v9h-9zM28 11h9v9h-9zM11 28h9v9h-9zM28 26.5v4M33 28h5M29 36h4M37 33v5"/></svg>';
+const ICONS = {
+  face: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V3h9M36 3h9v9M45 36v9h-9M12 45H3v-9"/><path d="M17 18v3M31 18v3M24 19v8h-2M18 33c3.5 3 8.5 3 12 0"/></svg>',
+  qr: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 12V3h9M36 3h9v9M45 36v9h-9M12 45H3v-9" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 11h9v9h-9zM28 11h9v9h-9zM11 28h9v9h-9zM28 26.5v4M33 28h5M29 36h4M37 33v5"/></svg>',
+  chart:
+    '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 42h36M12 34V22M21 34V12M30 34V26M39 34V16"/></svg>',
+};
 
 const el = (tag, className, ...children) => {
   const node = document.createElement(tag);
@@ -83,8 +87,8 @@ export function createCaseStudy(study, product, form) {
   if (product.price) intro.append(el('p', 'study-price', product.price));
 
   const qr = el('div', 'study-qr');
-  qr.innerHTML = QR_ICON;
-  const screen = el('div', 'study-laptop-screen', picture({ src: study.heroImage, width: 781, height: 2293 }));
+  qr.innerHTML = ICONS[study.icon] ?? ICONS.qr;
+  const screen = el('div', 'study-laptop-screen', picture(study.hero));
   const art = decoration('study-art', screen, el('div', 'study-laptop-base'), qr);
 
   return el(

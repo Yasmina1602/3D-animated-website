@@ -5,6 +5,7 @@
  */
 
 import { CONFIG, calculateCardGeometry, cardTransform, loopLength } from '../config/constants.js';
+import { createProductLabel } from './product-label.js';
 
 const MAX_FLING = 4000; // u/s, guards against single-frame spikes
 
@@ -82,7 +83,7 @@ export class Carousel {
       img.decoding = 'async';
       img.addEventListener('error', () => el.classList.add('is-media-failed'), { once: true });
 
-      el.appendChild(img);
+      el.append(img, ...createProductLabel(product));
       this.track.appendChild(el);
       this.cards.push({ index: i, product, el, hidden: false, frozen: false });
     }

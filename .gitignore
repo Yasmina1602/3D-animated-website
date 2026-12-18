@@ -7,8 +7,11 @@ data/
 *.db-shm
 *.db-wal
 
-# Asl skrinshotlar: xodimlarning haqiqiy ismi bor. Sayt inventarizatsiya-web/ nusxalarini ishlatadi
+# Asl skrinshotlar: xodim va mijozlarning haqiqiy ma’lumotlari bor. Sayt *-web/ nusxalarini ishlatadi
 assets/images/products/inventarizatsiya/
+assets/images/products/buxgalteriya_boshqaruvi/
+assets/images/products/Korxona_boshqaruvi/
+assets/images/products/Davomat_Hikvision/
 
 # Maxfiy sozlamalar
 .env

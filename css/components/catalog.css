@@ -15,11 +15,11 @@
   letter-spacing: -0.03em;
 }
 
-/* Ten products and one double-width card: 6, 2 or 1 per row, so no row is left half empty */
+/* All cards the same size: 4, 2 or 1 per row, so twelve products fill every row */
 .catalog-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(28px, 3vw, 40px) clamp(14px, 1.8vw, 24px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(44px, 5vw, 72px) clamp(28px, 3.6vw, 52px);
 }
 
 .catalog-card {
@@ -31,54 +31,121 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.catalog-shot {
+  position: relative;
+  display: block;
+  border-radius: 16px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
 .catalog-image {
+  display: block;
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
   object-position: 50% 12%;
-  border-radius: 16px;
   background-color: var(--color-mint);
   transition: filter 0.2s ease;
 }
 
-.catalog-item--wide {
-  grid-column: span 2;
-}
-
 /* Same height as the square pictures beside it */
-.catalog-item--wide .catalog-image {
-  aspect-ratio: auto;
-  height: calc((min(1366px, 100vw - 2 * clamp(16px, 4vw, 40px)) - 5 * clamp(14px, 1.8vw, 24px)) / 6);
-  object-position: 50% 50%;
-}
 
-.catalog-more {
-  margin-top: 8px;
-  font-weight: var(--font-weight-medium);
-  font-size: 15px;
-  color: var(--color-forest);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
+/* Text under the picture: coloured category, strong name, calm description */
 .catalog-category {
-  margin-top: 14px;
-  font-size: 13px;
-  color: var(--color-subline);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent, var(--color-forest));
+}
+
+.catalog-category::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
 }
 
 .catalog-name {
-  font-weight: var(--font-weight-medium);
-  font-size: 18px;
-  line-height: 1.35;
+  margin-top: 6px;
+  font-family: var(--font-headline);
+  font-weight: var(--font-weight-bold);
+  font-size: clamp(19px, 1.5vw, 22px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   color: var(--color-ink);
+  transition: color 0.2s ease;
+}
+
+/* Only the start of the text shows; the rest fades under a blur with the "Batafsil" button on it */
+.catalog-text {
+  position: relative;
+  display: block;
+  margin-top: 8px;
 }
 
 .catalog-description {
-  margin-top: 4px;
-  font-size: 14.5px;
-  line-height: 1.5;
+  display: block;
+  max-height: calc(4 * 1.6em);
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--color-subline);
+  text-wrap: pretty;
+}
+
+.catalog-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: calc(2.6 * 1.6em);
+  padding-bottom: 2px;
+  background: linear-gradient(to top, var(--color-bg) 22%, rgba(245, 248, 239, 0.55) 62%, rgba(245, 248, 239, 0));
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  mask-image: linear-gradient(to top, #000 55%, transparent);
+  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent);
+}
+
+.catalog-fade-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px 0 16px;
+  border-radius: 999px;
+  background: var(--color-white);
+  box-shadow: 0 6px 18px rgba(8, 40, 24, 0.14), inset 0 0 0 1px rgba(8, 72, 45, 0.08);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-forest);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.catalog-fade-more svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s ease;
+}
+
+/* The mask must not hide the button: it sits outside the masked fade */
+.catalog-more-slot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
 }
 
 .catalog-price {
@@ -94,14 +161,26 @@
 }
 
 @media (hover: hover) {
+  .catalog-image {
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+  }
+
   .catalog-card:hover .catalog-image {
-    filter: brightness(0.96);
+    transform: scale(1.03);
+    filter: brightness(0.97);
   }
 
   .catalog-card:hover .catalog-name {
     color: var(--color-forest);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  }
+
+  .catalog-card:hover .catalog-fade-more {
+    background: var(--color-forest);
+    color: var(--color-white);
+  }
+
+  .catalog-card:hover .catalog-fade-more svg {
+    transform: translateX(3px);
   }
 }
 
@@ -113,19 +192,10 @@
   .catalog-image {
     aspect-ratio: 4 / 3;
   }
-
-  .catalog-item--wide .catalog-image {
-    aspect-ratio: 2;
-    height: auto;
-  }
 }
 
 @media (max-width: 480px) {
   .catalog-grid {
     grid-template-columns: 1fr;
-  }
-
-  .catalog-item--wide {
-    grid-column: auto;
   }
 }

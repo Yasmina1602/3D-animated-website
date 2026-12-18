@@ -12,6 +12,8 @@ import { createOrderForm } from './order-form.js';
 const EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const OPEN_MS = 560;
 const CLOSE_MS = 460;
+const CROSSFADE_MS = 260;
+const STUDY_OPEN_MS = 420; // presentation: the card grows a little faster, then the page fades in
 const RADIUS = 20;
 const INFO_WIDTH = 380;
 const IMAGE_RATIO = 850 / 1400;
@@ -79,14 +81,16 @@ export class ProductDialog {
     history.pushState({ productDialog: true }, '');
     window.addEventListener('popstate', this.onPopState);
 
-    const duration = this.carousel.reducedMotion ? 0 : OPEN_MS;
+    const duration = this.carousel.reducedMotion ? 0 : this.study ? STUDY_OPEN_MS : OPEN_MS;
     this.place(this.sourceLayout(first), 0);
     this.shell.getBoundingClientRect(); // commit the first FLIP frame
     this.place(this.finalLayout(), duration);
+    // Case study: the card picture blurs while it grows, then the page fades in over it
+    if (this.study) this.image.style.filter = 'blur(18px) saturate(1.15)';
     this.backdrop.classList.add('is-visible');
     // The presentation itself gets focus, so arrow keys and Space scroll it
     (this.study ? this.info : this.closeBtn).focus({ preventScroll: true });
-    this.timer = setTimeout(() => this.shell.classList.add('is-open'), duration * 0.6);
+    this.timer = setTimeout(() => this.shell.classList.add('is-open'), duration * (this.study ? 0.75 : 0.6));
   }
 
   build(product) {
@@ -241,7 +245,10 @@ export class ProductDialog {
     const transition = (props) =>
       duration ? props.map((p) => `${p} ${duration}ms ${EASING}`).join(', ') : 'none';
     this.shell.style.transition = transition(['left', 'top', 'width', 'height', 'border-radius']);
-    this.image.style.transition = transition(['width', 'height', 'opacity']);
+    this.image.style.transition =
+      this.study && duration
+        ? `${transition(['width', 'height'])}, filter ${duration}ms ease-out, opacity 320ms ease`
+        : transition(['width', 'height', 'opacity']);
     for (const key of ['left', 'top', 'width', 'height']) this.shell.style[key] = `${shell[key]}px`;
     this.shell.style.borderRadius = `${radius}px`;
     this.image.style.width = `${image.width}px`;
@@ -265,8 +272,18 @@ export class ProductDialog {
     const duration = this.carousel.reducedMotion ? 0 : CLOSE_MS;
     this.shell.classList.remove('is-open');
     this.backdrop.classList.remove('is-visible');
+    this.image.style.filter = '';
     this.place(this.sourceLayout(target), duration);
-    this.timer = setTimeout(() => this.finishClose(), duration);
+    if (duration) {
+      // The card (with its label and shade) shows underneath while the copy fades out, so nothing snaps at the end.
+      this.timer = setTimeout(() => {
+        this.source.style.visibility = this.card?.hidden ? 'hidden' : '';
+        this.shell.style.transition += `, opacity ${CROSSFADE_MS}ms ease`;
+        this.shell.style.boxShadow = 'none';
+        this.shell.style.opacity = '0';
+        this.timer = setTimeout(() => this.finishClose(), CROSSFADE_MS);
+      }, duration - CROSSFADE_MS * 0.6);
+    } else this.finishClose();
   }
 
   finishClose() {

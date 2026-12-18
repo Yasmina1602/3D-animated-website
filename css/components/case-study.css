@@ -20,11 +20,26 @@
   container-type: inline-size;
   overflow-x: hidden;
   outline: none;
-  transition-duration: 0.35s;
+  transform: translateY(18px) scale(0.99);
+  transition: opacity 0.2s ease, transform 0.2s ease; /* closing */
   background:
     linear-gradient(rgba(8, 72, 45, 0.05) 1px, transparent 1px) 0 0 / 44px 44px local,
     linear-gradient(90deg, rgba(8, 72, 45, 0.05) 1px, transparent 1px) 0 0 / 44px 44px local,
     #f1f5f1;
+}
+
+
+/* Opening: the page fades in and settles over the blurred card picture */
+.dialog-shell--study.is-open .dialog-info {
+  transform: none;
+  transition: opacity 0.32s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog-shell--study .dialog-info {
+    transform: none;
+    transition: none;
+  }
 }
 
 .dialog-shell--study .dialog-close {
@@ -502,7 +517,51 @@
     margin-left: 0;
   }
 
-  .study-line {
+  /* Line down the left side: dot at the number, arrow at the next step */
+  .study-step {
+    padding-left: 34px;
+  }
+
+  .study-caption,
+  .study-step--right .study-caption {
+    position: static;
+  }
+
+  .study-line,
+  .study-step--right .study-line {
+    inset: 0;
+    transform: none;
+  }
+
+  .study-line i:nth-child(1) {
+    left: 9px;
+    top: 22px;
+    width: 0;
+    height: calc(100% + 72px - 34px);
+    border-width: 0 0 0 var(--w);
+    border-radius: 0;
+  }
+
+  .study-line i:nth-child(1)::before {
+    left: calc(-8px - var(--w) / 2);
+    top: -8px;
+  }
+
+  .study-line i:nth-child(1)::after {
+    content: "";
+    position: absolute;
+    left: calc(-7px - var(--w) / 2);
+    bottom: 1px;
+    width: 14px;
+    height: 14px;
+    border: solid var(--line);
+    border-width: 0 var(--w) var(--w) 0;
+    border-radius: 2px;
+    transform: rotate(45deg);
+  }
+
+  .study-line i:nth-child(2),
+  .study-line i:nth-child(3) {
     display: none;
   }
 
@@ -530,11 +589,13 @@
     right: 12px;
   }
 
+  /* Small screens: a compact button in the bottom-right corner */
   .study-order-button {
-    right: 16px;
-    bottom: 16px;
-    left: 16px;
-    width: auto;
+    right: 14px;
+    bottom: 14px;
+    height: 44px;
+    padding: 0 20px;
+    font-size: 15px;
   }
 }
 

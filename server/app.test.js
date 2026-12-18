@@ -51,9 +51,10 @@ test('serves the site but not private files', async () => {
 
 test('products are public and seeded', async () => {
   const { body } = await call('GET', '/api/products');
-  assert.equal(body.length, 11);
+  assert.equal(body.length, 12);
   assert.ok(Array.isArray(body[0].features));
-  assert.equal(body[0].caseStudy, 'inventarizatsiya');
+  assert.deepEqual(body.slice(0, 4).map((p) => p.caseStudy), ['davomat', 'korxona', 'inventarizatsiya', 'buxgalteriya']);
+  assert.ok(body.every((p) => p.shortName && p.tagline && p.icon), 'every seeded product has a card label');
 });
 
 test('admin API is closed without login', async () => {
@@ -99,14 +100,16 @@ test('products can be added, hidden and deleted; old orders stay', async () => {
   const { image } = (await call('POST', '/api/admin/images', webp, { 'Content-Type': 'image/webp' })).body;
   assert.equal((await call('GET', image)).status, 200);
 
-  const product = { name: 'Yangi', category: 'Savdo', description: 'Tavsif', features: ['a', ' '], price: '', image, position: 0 };
+  const product = { name: 'Yangi', category: 'Savdo', description: 'Tavsif', features: ['a', ' '], price: '', image, position: 0, shortName: 'Yangi', icon: 'box' };
   assert.equal((await call('POST', '/api/admin/products', { ...product, image: '/../x.png' })).status, 400);
+  assert.equal((await call('POST', '/api/admin/products', { ...product, icon: 'nope' })).status, 400);
   const created = (await call('POST', '/api/admin/products', product)).body;
   assert.deepEqual(created.features, ['a']);
-  assert.equal((await call('GET', '/api/products')).body[1].name, 'Yangi');
+  assert.equal(created.shortName, 'Yangi');
+  assert.equal((await call('GET', '/api/products')).body[4].name, 'Yangi');
 
   await call('PUT', `/api/admin/products/${created.id}`, { ...product, active: false });
-  assert.equal((await call('GET', '/api/products')).body.length, 11);
+  assert.equal((await call('GET', '/api/products')).body.length, 12);
   assert.equal((await call('POST', '/api/orders', { ...order, productId: created.id })).status, 400);
 
   assert.equal((await call('DELETE', `/api/admin/products/${created.id}`)).status, 200);

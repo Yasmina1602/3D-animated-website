@@ -51,6 +51,24 @@
   pointer-events: none;
 }
 
+/* Icon and name over the picture, sized from the card width */
+.carousel-card {
+  container-type: inline-size;
+  --pl-shade: 58%;
+  --pl-blur: none; /* backdrop blur shows a hard edge on 3D-turned cards */
+  --pl-inset: 7cqw;
+  --pl-gap: 5cqw;
+  --pl-icon: 17cqw;
+  --pl-title: 10cqw;
+  --pl-note: 5.6cqw;
+}
+
+@container (max-width: 190px) {
+  .product-tagline {
+    display: none;
+  }
+}
+
 .carousel-card.is-media-failed .carousel-product {
   visibility: hidden;
 }

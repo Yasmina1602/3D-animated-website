@@ -1,0 +1,67 @@
+/* Icon, short name and note over a product picture (js/components/product-label.js).
+ * The box that holds them sets the sizes with the --pl-* variables.
+ */
+
+/* One colour behind the words: solid under them, then blurred and fading into the picture */
+.product-shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--pl-shade, 100%);
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(6, 38, 23, 0.94) 0%, rgba(6, 38, 23, 0.86) 24%, rgba(6, 38, 23, 0.5) 42%, rgba(6, 38, 23, 0) 66%);
+  backdrop-filter: var(--pl-blur, blur(10px) saturate(0.9));
+  -webkit-backdrop-filter: var(--pl-blur, blur(10px) saturate(0.9));
+  mask-image: linear-gradient(to top, #000 30%, transparent 68%);
+  -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 68%);
+}
+
+.product-label {
+  position: absolute;
+  left: var(--pl-inset, 16px);
+  right: var(--pl-inset, 16px);
+  bottom: var(--pl-inset, 16px);
+  display: flex;
+  align-items: center;
+  gap: var(--pl-gap, 12px);
+  color: var(--color-white);
+  pointer-events: none;
+}
+
+.product-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--pl-icon, 44px);
+  height: var(--pl-icon, 44px);
+  border-radius: calc(var(--pl-icon, 44px) * 0.27);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.product-icon svg {
+  width: 55%;
+  height: 55%;
+}
+
+.product-label-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.product-short {
+  font-family: var(--font-headline);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--pl-title, 20px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.product-tagline {
+  margin-top: 2px;
+  font-size: var(--pl-note, 13px);
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.86);
+}

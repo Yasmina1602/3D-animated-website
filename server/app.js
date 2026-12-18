@@ -28,9 +28,10 @@ function rateLimit(max, windowMs) {
   };
 }
 
-const toProduct = ({ features, active, case_study: caseStudy, ...row }) => ({
+const toProduct = ({ features, active, case_study: caseStudy, short_name: shortName, ...row }) => ({
   ...row,
   caseStudy,
+  shortName,
   features: JSON.parse(features),
   active: Boolean(active),
 });
@@ -180,8 +181,8 @@ export function createApp({ db, dataDir }) {
     if (error) return res.status(400).json({ error });
     const { lastInsertRowid } = db
       .prepare(
-        `INSERT INTO products (name, category, description, features, price, image, position, active)
-         VALUES (@name, @category, @description, @features, @price, @image, @position, @active)`
+        `INSERT INTO products (name, category, description, features, price, image, position, active, short_name, tagline, icon)
+         VALUES (@name, @category, @description, @features, @price, @image, @position, @active, @shortName, @tagline, @icon)`
       )
       .run(value);
     res.status(201).json(toProduct(findProduct.get(lastInsertRowid)));
@@ -194,7 +195,8 @@ export function createApp({ db, dataDir }) {
     if (error) return res.status(400).json({ error });
     db.prepare(
       `UPDATE products SET name = @name, category = @category, description = @description, features = @features,
-       price = @price, image = @image, position = @position, active = @active WHERE id = @id`
+       price = @price, image = @image, position = @position, active = @active,
+       short_name = @shortName, tagline = @tagline, icon = @icon WHERE id = @id`
     ).run({ ...value, id: before.id });
     await removeUnusedImage(before.image);
     res.json(toProduct(findProduct.get(before.id)));

@@ -1,5 +1,7 @@
 /* Admin panel: login, orders, products, password */
 
+import { DEFAULT_ICON, PRODUCT_ICONS } from '/js/config/product-icons.js';
+
 const STATUS = { new: 'Yangi', in_progress: 'Jarayonda', done: 'Bajarildi', cancelled: 'Bekor qilindi' };
 const POLL_MS = 30000;
 
@@ -228,6 +230,12 @@ function openProductForm(product) {
   $('#product-form-title').textContent = product ? product.name : 'Yangi mahsulot';
   fields.name.value = product?.name ?? '';
   fields.category.value = product?.category ?? '';
+  fields.shortName.value = product?.shortName ?? '';
+  fields.tagline.value = product?.tagline ?? '';
+  if (!fields.icon.options.length) {
+    for (const [key, { label }] of Object.entries(PRODUCT_ICONS)) fields.icon.add(new Option(label, key));
+  }
+  fields.icon.value = product?.icon || DEFAULT_ICON;
   fields.description.value = product?.description ?? '';
   fields.features.value = (product?.features ?? []).join('\n');
   fields.price.value = product?.price ?? '';
@@ -252,6 +260,9 @@ async function saveProduct(form) {
   const data = {
     name: fields.name.value,
     category: fields.category.value,
+    shortName: fields.shortName.value,
+    tagline: fields.tagline.value,
+    icon: fields.icon.value,
     description: fields.description.value,
     features: fields.features.value.split('\n'),
     price: fields.price.value,
