@@ -18,47 +18,55 @@
   <!-- Fonts: Inter Tight 700, Inter 400/500, Caveat 600 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter+Tight:wght@700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter+Tight:wght@700&family=Inter:wght@400;500&family=Instrument+Serif&display=swap" rel="stylesheet">
 
   <!-- ?v= makes browsers fetch new files instead of old cached ones.
        After changing any CSS or JS file, raise the number everywhere on this page. -->
   <script type="importmap">
   {
     "imports": {
-      "./js/api.js": "./js/api.js?v=19",
-      "./js/animations/doodle-animation.js": "./js/animations/doodle-animation.js?v=19",
-      "./js/animations/entrance.js": "./js/animations/entrance.js?v=19",
-      "./js/components/carousel.js": "./js/components/carousel.js?v=19",
-      "./js/components/case-study.js": "./js/components/case-study.js?v=19",
-      "./js/components/catalog.js": "./js/components/catalog.js?v=19",
-      "./js/components/navigation.js": "./js/components/navigation.js?v=19",
-      "./js/components/order-form.js": "./js/components/order-form.js?v=19",
-      "./js/components/product-dialog.js": "./js/components/product-dialog.js?v=19",
-      "./js/config/case-studies.js": "./js/config/case-studies.js?v=19",
-      "./js/config/product-icons.js": "./js/config/product-icons.js?v=19",
-      "./js/components/product-label.js": "./js/components/product-label.js?v=19",
-      "./js/config/constants.js": "./js/config/constants.js?v=19",
-      "./js/utils/dom.js": "./js/utils/dom.js?v=19"
+      "./js/api.js": "./js/api.js?v=30",
+      "./js/animations/doodle-animation.js": "./js/animations/doodle-animation.js?v=30",
+      "./js/animations/entrance.js": "./js/animations/entrance.js?v=30",
+      "./js/components/carousel.js": "./js/components/carousel.js?v=30",
+      "./js/components/case-study.js": "./js/components/case-study.js?v=30",
+      "./js/components/catalog.js": "./js/components/catalog.js?v=30",
+      "./js/components/navigation.js": "./js/components/navigation.js?v=30",
+      "./js/components/order-form.js": "./js/components/order-form.js?v=30",
+      "./js/components/product-dialog.js": "./js/components/product-dialog.js?v=30",
+      "./js/config/case-studies.js": "./js/config/case-studies.js?v=30",
+      "./js/config/product-icons.js": "./js/config/product-icons.js?v=30",
+      "./js/components/product-label.js": "./js/components/product-label.js?v=30",
+      "./js/components/services.js": "./js/components/services.js?v=30",
+      "./js/config/services.js": "./js/config/services.js?v=30",
+      "./js/components/pricing.js": "./js/components/pricing.js?v=30",
+      "./js/config/pricing.js": "./js/config/pricing.js?v=30",
+      "./js/components/contact.js": "./js/components/contact.js?v=30",
+      "./js/config/constants.js": "./js/config/constants.js?v=30",
+      "./js/utils/dom.js": "./js/utils/dom.js?v=30"
     }
   }
   </script>
 
   <!-- CSS Modules -->
-  <link rel="stylesheet" href="css/reset.css?v=19">
-  <link rel="stylesheet" href="css/variables.css?v=19">
-  <link rel="stylesheet" href="css/typography.css?v=19">
-  <link rel="stylesheet" href="css/layout.css?v=19">
-  <link rel="stylesheet" href="css/components/navigation.css?v=19">
-  <link rel="stylesheet" href="css/components/hero.css?v=19">
-  <link rel="stylesheet" href="css/components/carousel.css?v=19">
-  <link rel="stylesheet" href="css/components/buttons.css?v=19">
-  <link rel="stylesheet" href="css/components/annotations.css?v=19">
-  <link rel="stylesheet" href="css/components/catalog.css?v=19">
-  <link rel="stylesheet" href="css/components/product-label.css?v=19">
-  <link rel="stylesheet" href="css/components/product-dialog.css?v=19">
-  <link rel="stylesheet" href="css/components/order-form.css?v=19">
-  <link rel="stylesheet" href="css/components/case-study.css?v=19">
-  <link rel="stylesheet" href="css/responsive/stacked.css?v=19">
+  <link rel="stylesheet" href="css/reset.css?v=30">
+  <link rel="stylesheet" href="css/variables.css?v=30">
+  <link rel="stylesheet" href="css/typography.css?v=30">
+  <link rel="stylesheet" href="css/layout.css?v=30">
+  <link rel="stylesheet" href="css/components/navigation.css?v=30">
+  <link rel="stylesheet" href="css/components/hero.css?v=30">
+  <link rel="stylesheet" href="css/components/carousel.css?v=30">
+  <link rel="stylesheet" href="css/components/buttons.css?v=30">
+  <link rel="stylesheet" href="css/components/annotations.css?v=30">
+  <link rel="stylesheet" href="css/components/catalog.css?v=30">
+  <link rel="stylesheet" href="css/components/product-label.css?v=30">
+  <link rel="stylesheet" href="css/components/product-dialog.css?v=30">
+  <link rel="stylesheet" href="css/components/order-form.css?v=30">
+  <link rel="stylesheet" href="css/components/case-study.css?v=30">
+  <link rel="stylesheet" href="css/components/services.css?v=30">
+  <link rel="stylesheet" href="css/components/pricing.css?v=30">
+  <link rel="stylesheet" href="css/components/contact.css?v=30">
+  <link rel="stylesheet" href="css/responsive/stacked.css?v=30">
 </head>
 <body>
   <main>
@@ -74,11 +82,11 @@
 
           <nav class="nav" id="main-nav" aria-label="Asosiy menyu">
             <a href="#mahsulotlar" class="nav-link">Mahsulotlar</a>
-            <a href="#" class="nav-link">Yechimlar</a>
-            <a href="#" class="nav-link">Narxlar</a>
+            <a href="#yechimlar" class="nav-link">Yechimlar</a>
+            <a href="#narxlar" class="nav-link">Narxlar</a>
             <a href="#" class="nav-link">Korporativ</a>
             <a href="#" class="nav-link">Resurslar</a>
-            <a href="#" class="nav-link">Aloqa</a>
+            <a href="#aloqa" class="nav-link">Aloqa</a>
             <a href="/admin/" class="nav-link nav-link--login">Kirish</a>
           </nav>
 
@@ -148,8 +156,56 @@
       <!-- Cards built by js/components/catalog.js -->
       <ul class="catalog-grid"></ul>
     </section>
+
+    <section class="services" id="yechimlar" aria-labelledby="services-title">
+      <div class="services-head">
+        <p class="services-eyebrow">IT xizmatlar</p>
+        <h2 class="services-title" id="services-title">Yechimlar</h2>
+        <p class="services-lead">Tayyor dasturlardan tashqari biznesingiz uchun bot, ilova va tizimlarni noldan yaratamiz, ofis texnikasiga esa doimiy xizmat ko‘rsatamiz.</p>
+      </div>
+      <!-- Cards built by js/components/services.js from js/config/services.js -->
+      <ul class="services-grid"></ul>
+    </section>
+
+    <section class="pricing" id="narxlar" aria-labelledby="pricing-title">
+      <div class="pricing-head">
+        <div>
+          <p class="services-eyebrow">Narxlar</p>
+          <h2 class="pricing-title" id="pricing-title">Tarifingiz. <em>Tanlov sizda.</em></h2>
+        </div>
+        <div class="pricing-period" role="group" aria-label="To‘lov davri">
+          <button type="button" data-period="monthly" aria-pressed="true">Oylik</button>
+          <button type="button" data-period="yearly" aria-pressed="false">Yillik <span class="pricing-discount"></span></button>
+        </div>
+      </div>
+      <!-- Cards and tariff details built by js/components/pricing.js from js/config/pricing.js -->
+      <div class="pricing-panel">
+        <div class="pricing-stack"></div>
+        <div class="pricing-info">
+          <div class="pricing-tabs" role="tablist" aria-label="Tariflar"></div>
+          <div class="pricing-info-main" id="pricing-info" role="tabpanel"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="aloqa" aria-labelledby="contact-title">
+      <div class="contact-bar">
+        <div class="contact-intro">
+          <h2 class="contact-title" id="contact-title">Biz bilan bog‘laning</h2>
+          <p class="contact-lead">Savol yoki loyiha bo‘yicha yozing, tez orada javob beramiz.</p>
+        </div>
+        <div class="contact-actions">
+          <!-- Links from the admin panel (Sozlamalar), filled in by js/components/contact.js -->
+          <ul class="contact-links" aria-label="Aloqa kanallari"></ul>
+        </div>
+      </div>
+      <div class="site-footer">
+        <span>© <span class="footer-year"></span> ERA Gate · Dasturiy yechimlar va IT xizmatlar</span>
+        <a class="footer-top" href="#top">Yuqoriga <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15.5V5M5.5 9.5 10 5l4.5 4.5"/></svg></a>
+      </div>
+    </section>
   </main>
 
-  <script type="module" src="js/main.js?v=19"></script>
+  <script type="module" src="js/main.js?v=30"></script>
 </body>
 </html>

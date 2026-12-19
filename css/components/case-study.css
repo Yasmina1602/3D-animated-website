@@ -124,7 +124,7 @@
   opacity: 0;
   visibility: hidden;
   transform: translateY(16px);
-  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s, background-color 0.2s ease;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s, background-color 0.3s ease;
 }
 
 .dialog-shell.is-open .study-order-button:not(.is-away) {
@@ -284,6 +284,7 @@
   background: var(--color-white);
   box-shadow: 0 4px 18px rgba(8, 40, 24, 0.22);
   transform: translateX(-50%);
+  transition: background-color 0.3s ease;
 }
 
 .study-toggle:hover {

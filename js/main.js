@@ -6,7 +6,10 @@ import { CONFIG } from './config/constants.js';
 import { initCarousel } from './components/carousel.js';
 import { initProductDialog } from './components/product-dialog.js';
 import { initCatalog } from './components/catalog.js';
-import { initNavigation } from './components/navigation.js';
+import { initFloatingMenu, initNavigation } from './components/navigation.js';
+import { initServices } from './components/services.js';
+import { initPricing } from './components/pricing.js';
+import { initContact } from './components/contact.js';
 import { initEntranceAnimations } from './animations/entrance.js';
 
 const $ = (s) => document.querySelector(s);
@@ -22,6 +25,10 @@ class App {
     this.updateScaleUnit();
 
     initNavigation($('.top-bar'));
+    initFloatingMenu($('.top-bar'), $('.frame'));
+    initServices($('.services'));
+    initPricing($('.pricing'));
+    initContact($('.contact'));
     if (!reducedMotion) this.startEntranceAnimations();
     window.addEventListener('resize', () => this.handleResize());
     this.loadProducts();

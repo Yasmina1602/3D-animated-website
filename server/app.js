@@ -6,7 +6,8 @@ import path from 'node:path';
 import express from 'express';
 import { MIN_PASSWORD, checkPassword, endSession, hasPassword, requireAdmin, setPassword, startSession } from './auth.js';
 import { ROOT } from './paths.js';
-import { STATUSES, imageType, parseOrder, parseProduct } from './validate.js';
+import { serviceTitle } from '../js/config/services.js';
+import { CONTACT_KEYS, STATUSES, imageType, parseContact, parseOrder, parseProduct } from './validate.js';
 
 const MAX_IMAGE = '5mb';
 
@@ -85,6 +86,13 @@ export function createApp({ db, dataDir }) {
     res.json(rows.map(toProduct).map(({ active, position, ...product }) => product));
   });
 
+  const readContact = () => {
+    const rows = db.prepare(`SELECT key, value FROM settings WHERE key IN (${CONTACT_KEYS.map(() => '?').join(',')})`).all(...CONTACT_KEYS);
+    return Object.fromEntries(CONTACT_KEYS.map((key) => [key, rows.find((r) => r.key === key)?.value ?? '']));
+  };
+
+  api.get('/contact', (req, res) => res.json(readContact()));
+
   const orderLimit = rateLimit(5, 10 * 60 * 1000);
   api.post('/orders', json, (req, res) => {
     const { value, error } = parseOrder(req.body);
@@ -95,7 +103,9 @@ export function createApp({ db, dataDir }) {
       return res.status(429).json({ error: 'Juda ko‘p buyurtma yuborildi. 10 daqiqadan keyin urinib ko‘ring.' });
     }
 
-    const product = db.prepare('SELECT id, name FROM products WHERE id = ? AND active = 1').get(value.productId);
+    const product = value.service
+      ? { id: null, name: `Xizmat: ${serviceTitle(value.service)}` }
+      : db.prepare('SELECT id, name FROM products WHERE id = ? AND active = 1').get(value.productId);
     if (!product) return res.status(400).json({ error: 'Bu mahsulot topilmadi. Sahifani yangilang.' });
 
     orderLimit.hit(req.ip);
@@ -140,6 +150,18 @@ export function createApp({ db, dataDir }) {
     await setPassword(db, next);
     startSession(db, req, res);
     res.json({ ok: true });
+  });
+
+  /* ---------- Admin: contact links ---------- */
+
+  admin.get('/contact', (req, res) => res.json(readContact()));
+
+  admin.put('/contact', json, (req, res) => {
+    const { value, error } = parseContact(req.body);
+    if (error) return res.status(400).json({ error });
+    const save = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
+    db.transaction(() => CONTACT_KEYS.forEach((key) => save.run(key, value[key])))();
+    res.json(value);
   });
 
   /* ---------- Admin: orders ---------- */

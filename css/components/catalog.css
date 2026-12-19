@@ -80,7 +80,7 @@
   line-height: 1.2;
   letter-spacing: -0.02em;
   color: var(--color-ink);
-  transition: color 0.2s ease;
+  transition: color 0.3s ease;
 }
 
 /* Only the start of the text shows; the rest fades under a blur with the "Batafsil" button on it */
@@ -129,7 +129,7 @@
   font-size: 14px;
   font-weight: var(--font-weight-medium);
   color: var(--color-forest);
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
 }
 
 .catalog-fade-more svg {

@@ -10,7 +10,8 @@
   font-size: var(--ui-size);
   line-height: 1;
   white-space: nowrap;
-  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  /* every colour change on hover fades in, the press stays quick */
+  transition: color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease, transform 0.15s ease;
 }
 
 .btn:active {

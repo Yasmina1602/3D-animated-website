@@ -13,10 +13,11 @@ function field({ label, name, tag = 'input', ...attributes }) {
 }
 
 /**
- * @param {object} product
+ * @param {object} target  a product ({ id }) or a service ({ service: key })
  * @param {(orderId: number) => void} onSent
+ * @param {{ submitLabel?: string, commentLabel?: string }} [labels]
  */
-export function createOrderForm(product, onSent) {
+export function createOrderForm(target, onSent, { submitLabel = 'Buyurtmani yuborish', commentLabel = 'Izoh (ixtiyoriy)' } = {}) {
   const form = document.createElement('form');
   form.className = 'order-form';
 
@@ -32,7 +33,7 @@ export function createOrderForm(product, onSent) {
   const submit = document.createElement('button');
   submit.type = 'submit';
   submit.className = 'btn dialog-button';
-  submit.textContent = 'Buyurtmani yuborish';
+  submit.textContent = submitLabel;
 
   form.append(
     field({ label: 'Ismingiz', name: 'name', autocomplete: 'name', required: '', minlength: 2, maxlength: 80 }),
@@ -45,7 +46,7 @@ export function createOrderForm(product, onSent) {
       maxlength: 25,
       placeholder: '+998 90 123 45 67',
     }),
-    field({ label: 'Izoh (ixtiyoriy)', name: 'comment', tag: 'textarea', rows: 2, maxlength: 1000 }),
+    field({ label: commentLabel, name: 'comment', tag: 'textarea', rows: 2, maxlength: 1000 }),
     trap,
     error,
     submit
@@ -59,11 +60,11 @@ export function createOrderForm(product, onSent) {
     submit.textContent = 'Yuborilmoqda…';
     try {
       const values = Object.fromEntries(new FormData(form));
-      onSent(await sendOrder({ ...values, productId: product.id }));
+      onSent(await sendOrder({ ...values, ...(target.service ? { service: target.service } : { productId: target.id }) }));
     } catch (err) {
       error.textContent = err.message;
       submit.disabled = false;
-      submit.textContent = 'Buyurtmani yuborish';
+      submit.textContent = submitLabel;
       error.scrollIntoView({ block: 'nearest' });
     }
   });

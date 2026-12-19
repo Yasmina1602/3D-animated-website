@@ -62,6 +62,7 @@ test('admin API is closed without login', async () => {
     ['GET', '/api/admin/orders'], ['PATCH', '/api/admin/orders/1'], ['DELETE', '/api/admin/orders/1'],
     ['GET', '/api/admin/products'], ['POST', '/api/admin/products'], ['PUT', '/api/admin/products/1'],
     ['DELETE', '/api/admin/products/1'], ['POST', '/api/admin/images'], ['POST', '/api/admin/password'],
+    ['GET', '/api/admin/contact'], ['PUT', '/api/admin/contact'],
   ]) {
     assert.equal((await call(method, url)).status, 401, `${method} ${url}`);
   }
@@ -91,6 +92,14 @@ test('orders are validated, stored and managed', async () => {
   assert.equal(saved.status, 'done');
   assert.equal(saved.product_name, 'Savdo CRM');
   assert.equal(saved.phone, order.phone);
+
+  // IT service requests: a known key only, stored under the service name
+  const { productId, ...person } = order;
+  assert.equal((await call('POST', '/api/orders', { ...person, service: 'nope' })).status, 400);
+  assert.equal((await call('POST', '/api/orders', { ...person, service: 'telegram-bot' })).status, 201);
+  const [request] = (await call('GET', '/api/admin/orders')).body;
+  assert.equal(request.product_name, 'Xizmat: Telegram bot yaratish');
+  assert.equal(request.product_id, null);
 });
 
 test('products can be added, hidden and deleted; old orders stay', async () => {
@@ -116,7 +125,18 @@ test('products can be added, hidden and deleted; old orders stay', async () => {
   assert.equal((await call('GET', image)).status, 404);
 
   await call('DELETE', '/api/admin/products/1');
-  assert.equal((await call('GET', '/api/admin/orders')).body[0].product_name, 'Savdo CRM');
+  const orders = (await call('GET', '/api/admin/orders')).body;
+  assert.ok(orders.some((o) => o.product_name === 'Savdo CRM' && o.product_id === null), 'the order keeps the deleted product name');
+});
+
+test('contact links are empty at first and set in the admin panel', async () => {
+  assert.deepEqual((await call('GET', '/api/contact')).body, { telegram: '', instagram: '', phone: '' });
+  assert.equal((await call('PUT', '/api/admin/contact', { telegram: 'ab' })).status, 400);
+  const saved = await call('PUT', '/api/admin/contact', { telegram: 'https://t.me/eragate_uz', instagram: '@era.gate', phone: '+998 90 123 45 67' });
+  assert.equal(saved.status, 200);
+  assert.deepEqual((await call('GET', '/api/contact')).body, { telegram: 'eragate_uz', instagram: 'era.gate', phone: '+998 90 123 45 67' });
+  await call('PUT', '/api/admin/contact', { telegram: '', instagram: 'era.gate', phone: '' });
+  assert.equal((await call('GET', '/api/contact')).body.telegram, '');
 });
 
 test('order spam and password guessing are limited', async () => {

@@ -1,6 +1,7 @@
 /* Input checks. Each parser returns { value } or { error } with a message for the user. */
 
 import { PRODUCT_ICONS } from '../js/config/product-icons.js';
+import { SERVICE_KEYS } from '../js/config/services.js';
 
 export const STATUSES = ['new', 'in_progress', 'done', 'cancelled'];
 
@@ -17,6 +18,11 @@ export function parseOrder(body) {
     return { error: 'Telefon raqamini to‘liq yozing, masalan: +998 90 123 45 67.' };
   }
   if (comment.length > 1000) return { error: 'Izoh 1000 belgidan oshmasin.' };
+  // A request is for a product (its id) or for one of the IT services (its key)
+  if (body.service !== undefined) {
+    if (!SERVICE_KEYS.includes(body.service)) return { error: 'Bu xizmat topilmadi. Sahifani yangilang.' };
+    return { value: { name, phone, comment, service: body.service } };
+  }
   if (!Number.isInteger(body.productId)) return { error: 'Mahsulot tanlanmagan.' };
   return { value: { name, phone, comment, productId: body.productId } };
 }
@@ -54,6 +60,34 @@ export function parseProduct(body) {
       active: body.active === false ? 0 : 1,
     },
   };
+}
+
+export const CONTACT_KEYS = ['telegram', 'instagram', 'phone'];
+
+/**
+ * Contact links from the admin panel. Each one may be empty (then the site hides it).
+ * Telegram and Instagram accept "@name" or a full link and are stored as the bare username.
+ */
+export function parseContact(body) {
+  const username = (value, host) => text(value)
+    .replace(new RegExp(`^(https?://)?(www\\.)?${host}/`, 'i'), '')
+    .replace(/^@/, '')
+    .replace(/[/?#].*$/, '');
+  const telegram = username(body?.telegram, '(t\\.me|telegram\\.me)');
+  const instagram = username(body?.instagram, 'instagram\\.com');
+  const phone = text(body?.phone);
+  const digits = phone.replace(/\D/g, '').length;
+
+  if (telegram && !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(telegram)) {
+    return { error: 'Telegram nomi 5–32 ta lotin harfi, raqam yoki “_” dan iborat bo‘lsin, masalan: @eragate_uz.' };
+  }
+  if (instagram && !/^[A-Za-z0-9._]{1,30}$/.test(instagram)) {
+    return { error: 'Instagram nomi 30 ta belgigacha: lotin harfi, raqam, “.” yoki “_”.' };
+  }
+  if (phone && (!/^\+?[\d\s()-]+$/.test(phone) || digits < 9 || digits > 15)) {
+    return { error: 'Telefon raqamini to‘liq yozing, masalan: +998 90 123 45 67.' };
+  }
+  return { value: { telegram, instagram, phone } };
 }
 
 /** File extension from the file's first bytes, or null if it is not an allowed image. */

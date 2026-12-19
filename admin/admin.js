@@ -1,4 +1,4 @@
-/* Admin panel: login, orders, products, password */
+/* Admin panel: login, orders, products, settings (contact links, password) */
 
 import { DEFAULT_ICON, PRODUCT_ICONS } from '/js/config/product-icons.js';
 
@@ -83,6 +83,7 @@ function showLogin() {
 async function showPanel() {
   orders = await api('GET', '/orders');
   products = await api('GET', '/products');
+  fillContact(await api('GET', '/contact'));
   $('#login').hidden = true;
   $('#panel').hidden = false;
   renderOrders();
@@ -308,6 +309,23 @@ $('#product-form').elements.file.addEventListener('change', (e) => {
   showImage(file ? URL.createObjectURL(file) : editing?.image);
 });
 onSubmit($('#product-form'), saveProduct);
+
+/* ---------- Contact links ---------- */
+
+function fillContact(contact) {
+  const form = $('#contact-form');
+  // Stored as bare usernames; shown with "@" so they read like the site does
+  form.elements.telegram.value = contact.telegram ? `@${contact.telegram}` : '';
+  form.elements.instagram.value = contact.instagram ? `@${contact.instagram}` : '';
+  form.elements.phone.value = contact.phone;
+}
+
+onSubmit($('#contact-form'), async (form) => {
+  $('.success', form).textContent = '';
+  const { telegram, instagram, phone } = form.elements;
+  fillContact(await api('PUT', '/contact', { telegram: telegram.value, instagram: instagram.value, phone: phone.value }));
+  $('.success', form).textContent = 'Saqlandi. Saytda darhol ko‘rinadi.';
+});
 
 onSubmit($('#password-form'), async (form) => {
   $('.success', form).textContent = '';

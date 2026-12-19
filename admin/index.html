@@ -31,7 +31,7 @@
       <nav class="tabs" aria-label="Bo‘limlar">
         <button type="button" data-view="orders">Buyurtmalar <span class="count" id="new-count" hidden></span></button>
         <button type="button" data-view="products">Mahsulotlar</button>
-        <button type="button" data-view="settings">Parol</button>
+        <button type="button" data-view="settings">Sozlamalar</button>
       </nav>
       <div class="bar-end">
         <a href="/">Sayt</a>
@@ -61,7 +61,25 @@
       </section>
 
       <section id="settings" hidden>
-        <div class="heading"><h1>Parolni o‘zgartirish</h1></div>
+        <div class="heading"><h1>Sozlamalar</h1></div>
+        <h2 class="subheading">Biz bilan bog‘lanish</h2>
+        <p class="hint">Saytning “Biz bilan bog‘laning” bo‘limida ko‘rinadi. Bo‘sh qoldirilgan qator saytda chiqmaydi.</p>
+        <form class="narrow" id="contact-form">
+          <label class="field">Telegram
+            <input name="telegram" maxlength="80" placeholder="@eragate_uz yoki https://t.me/eragate_uz" autocomplete="off">
+          </label>
+          <label class="field">Instagram
+            <input name="instagram" maxlength="100" placeholder="@eragate yoki https://instagram.com/eragate" autocomplete="off">
+          </label>
+          <label class="field">Telefon raqami
+            <input name="phone" type="tel" maxlength="30" placeholder="+998 90 123 45 67" autocomplete="off">
+          </label>
+          <p class="error" role="alert"></p>
+          <p class="success" role="status"></p>
+          <button class="button" type="submit">Saqlash</button>
+        </form>
+
+        <h2 class="subheading">Parolni o‘zgartirish</h2>
         <form class="narrow" id="password-form">
           <label class="field">Joriy parol
             <input type="password" name="current" autocomplete="current-password" required>

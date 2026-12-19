@@ -56,6 +56,7 @@ select {
   font-weight: 500;
   color: var(--color-white);
   background: var(--color-forest);
+  transition: color 0.3s ease, background-color 0.3s ease;
 }
 
 .button:hover {
@@ -145,6 +146,7 @@ select {
   min-height: 44px;
   padding: 0 14px;
   border-radius: 999px;
+  transition: background-color 0.3s ease;
 }
 
 .tabs button:hover {
@@ -394,4 +396,18 @@ dialog::backdrop {
   .pair {
     grid-template-columns: 1fr;
   }
+}
+
+.subheading {
+  margin: 28px 0 6px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.subheading + .hint {
+  margin-bottom: 14px;
+}
+
+#settings .narrow + .subheading {
+  margin-top: 44px;
 }

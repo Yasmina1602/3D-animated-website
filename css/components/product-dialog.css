@@ -111,7 +111,7 @@
   color: var(--color-forest);
   background: var(--color-bg);
   opacity: 0;
-  transition: opacity 0.2s ease, background-color 0.2s ease;
+  transition: opacity 0.3s ease, background-color 0.3s ease;
 }
 
 .dialog-close:hover {

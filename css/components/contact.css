@@ -1,0 +1,156 @@
+/* "Biz bilan bog'laning" — a compact bar with contact icons, then the footer line */
+
+.contact {
+  width: min(1366px, 100% - 2 * clamp(16px, 4vw, 40px));
+  margin: 0 auto;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  scroll-margin-top: 16px;
+}
+
+.contact-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 32px;
+  padding: clamp(16px, 2vw, 22px) clamp(20px, 3vw, 36px);
+  /* light, like the other panels on the page */
+  border: 1px solid rgba(var(--color-forest-rgb), 0.1);
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.55));
+  box-shadow: 0 1px 2px rgba(var(--color-forest-rgb), 0.05), 0 16px 40px rgba(var(--color-forest-rgb), 0.07);
+}
+
+.contact-title {
+  font-family: var(--font-headline);
+  font-weight: var(--font-weight-bold);
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-forest);
+}
+
+.contact-lead {
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-subline);
+}
+
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+
+.contact-links {
+  display: flex;
+  gap: 10px;
+}
+
+.contact-links:empty {
+  display: none;
+}
+
+/* Round icon buttons */
+.contact-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--color-white);
+  box-shadow: 0 4px 12px rgba(var(--color-forest-rgb), 0.14);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+
+.contact-link:hover,
+.contact-link:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(var(--color-forest-rgb), 0.22);
+}
+
+.contact-link--telegram { background: #229ED9; }
+.contact-link--instagram { background: linear-gradient(45deg, #F9A43A, #E1306C 50%, #833AB4); }
+.contact-link--phone { background: var(--color-forest); }
+
+.contact-link svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Name or number above the icon */
+.contact-tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  color: var(--color-white);
+  background: var(--color-ink);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+  pointer-events: none;
+}
+
+.contact-link:hover .contact-tip,
+.contact-link:focus-visible .contact-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+/* Footer line */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 18px 4px 0;
+  font-size: 13.5px;
+  color: var(--color-subline);
+}
+
+.footer-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-forest);
+  transition: opacity 0.3s ease;
+}
+
+.footer-top:hover {
+  opacity: 0.7;
+}
+
+.footer-top svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-link,
+  .contact-tip {
+    transition: none;
+  }
+}

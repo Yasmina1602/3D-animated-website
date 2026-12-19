@@ -117,5 +117,12 @@ export function openDatabase(dataDir) {
       db.pragma('user_version = 7');
     })();
   }
+  if (db.pragma('user_version', { simple: true }) === 7) {
+    // Site settings edited in the admin panel, e.g. contact links
+    db.transaction(() => {
+      db.exec('CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+      db.pragma('user_version = 8');
+    })();
+  }
   return db;
 }

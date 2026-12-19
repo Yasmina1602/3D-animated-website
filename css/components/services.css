@@ -1,0 +1,329 @@
+/* "Yechimlar" — IT services under the catalogue */
+
+.services {
+  width: min(1366px, 100% - 2 * clamp(16px, 4vw, 40px));
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 56px) 0 clamp(64px, 9vw, 128px);
+  scroll-margin-top: 16px;
+}
+
+.services-head {
+  max-width: 760px;
+  margin-bottom: clamp(28px, 4vw, 52px);
+}
+
+.services-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-forest);
+}
+
+.services-eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 2px;
+  background-color: currentColor;
+}
+
+.services-title {
+  margin-top: 10px;
+  font-family: var(--font-headline);
+  font-weight: var(--font-weight-bold);
+  font-size: clamp(30px, 4vw, 52px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.services-lead {
+  margin-top: 14px;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.6;
+  color: var(--color-subline);
+}
+
+/* Cards: 3, 2 or 1 per row */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 2.6vw, 36px);
+}
+
+.service-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(var(--color-forest-rgb), 0.14);
+  background-color: var(--color-white);
+  /* a clear edge against the page background */
+  box-shadow: 0 1px 2px rgba(var(--color-forest-rgb), 0.06), 0 10px 28px rgba(var(--color-forest-rgb), 0.1);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.service-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(var(--color-forest-rgb), 0.22);
+  box-shadow: 0 2px 4px rgba(var(--color-forest-rgb), 0.06), 0 22px 48px rgba(var(--color-forest-rgb), 0.16);
+}
+
+.service-art {
+  position: relative;
+  height: clamp(150px, 13vw, 180px);
+  padding: 14px 0 10px;
+}
+
+/* The drawing fits the low picture whole, centred */
+.service-art > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.service-icon {
+  position: absolute;
+  left: 24px;
+  bottom: -24px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  color: var(--color-white);
+  background-color: var(--accent);
+  box-shadow: 0 0 0 5px var(--color-white), 0 10px 22px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.service-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.service-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 34px 24px 22px;
+}
+
+.service-tag {
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.service-title {
+  margin-top: 6px;
+  font-family: var(--font-headline);
+  font-weight: var(--font-weight-bold);
+  font-size: clamp(20px, 1.6vw, 23px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.service-text {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-subline);
+}
+
+.service-items {
+  margin: 14px 0 20px;
+}
+
+.service-items li {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(var(--color-forest-rgb), 0.08);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.service-items svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.service-request {
+  gap: 10px;
+  align-self: flex-start;
+  height: 46px;
+  margin-top: auto;
+  padding: 0 22px;
+  font-size: 15px;
+  color: var(--color-forest);
+  background-color: var(--color-white);
+  box-shadow: inset 0 0 0 1.5px var(--color-forest);
+}
+
+.service-request svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.3s ease;
+}
+
+.service-request:hover {
+  color: var(--color-white);
+  background-color: var(--color-forest);
+}
+
+.service-request:hover svg {
+  transform: translateX(3px);
+}
+
+/* "Maxsus loyiha": the dark card that ends the grid */
+.service-card--custom {
+  color: var(--color-white);
+  background: radial-gradient(120% 90% at 100% 0%, #1b7a50 0%, transparent 60%), var(--color-forest);
+}
+
+.service-card--custom .service-body {
+  justify-content: center;
+  padding: clamp(28px, 3vw, 40px);
+}
+
+.service-custom-mark svg {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 22px;
+  fill: none;
+  stroke: var(--color-mint);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.service-card--custom .service-title {
+  font-size: clamp(24px, 2.2vw, 30px);
+}
+
+.service-card--custom .service-text {
+  margin-bottom: 28px;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.service-card--custom .service-request {
+  margin-top: 0;
+  color: var(--color-forest);
+  background-color: var(--color-mint);
+  box-shadow: none;
+}
+
+.service-card--custom .service-request:hover {
+  background-color: var(--color-white);
+}
+
+/* Request dialog */
+.service-dialog {
+  width: min(460px, 100% - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 22px;
+  background-color: var(--color-bg);
+  box-shadow: 0 30px 80px rgba(8, 40, 24, 0.3);
+}
+
+.service-dialog::backdrop {
+  background-color: rgba(8, 40, 24, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+.service-dialog[open] {
+  animation: service-dialog-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes service-dialog-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+}
+
+.service-dialog-body {
+  padding: 30px clamp(20px, 5vw, 32px) 28px;
+}
+
+.service-dialog-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: var(--color-white);
+}
+
+.service-dialog-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.service-dialog-eyebrow {
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-forest);
+}
+
+.service-dialog-title {
+  margin: 6px 44px 0 0;
+  font-family: var(--font-headline);
+  font-weight: var(--font-weight-bold);
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.service-dialog-text {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--color-subline);
+}
+
+@media (max-width: 1024px) {
+  .services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .services-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-card,
+  .service-dialog[open] {
+    transition: none;
+    animation: none;
+  }
+}
